@@ -35,10 +35,16 @@ async function DashboardContent() {
           </h1>
           <p className="mt-1 truncate text-sm text-slate-400">{user.email}</p>
 
-          <div className="mt-6 rounded-xl border border-slate-800 bg-[#071124] p-4">
+          <div className="mt-6 flex flex-col gap-4 rounded-xl border border-slate-800 bg-[#071124] p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-300">
               Your account is signed in and ready for drone flight health monitoring.
             </p>
+            <Link
+              href="/predict"
+              className="inline-flex w-full shrink-0 items-center justify-center rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 sm:w-auto"
+            >
+              New Prediction
+            </Link>
           </div>
         </section>
 

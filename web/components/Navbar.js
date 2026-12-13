@@ -8,10 +8,11 @@ import LogoutButton from "@/components/LogoutButton";
 export default function Navbar({ userName }) {
   const pathname = usePathname();
 
-  // Only link to pages that currently exist in the app.
+  // Navigation links for the authenticated SkyGuard AI pages.
   const navLinks = [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/drones", label: "My Drones" },
+    { href: "/predict", label: "New Prediction" },
   ];
 
   return (

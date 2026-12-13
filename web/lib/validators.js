@@ -52,3 +52,31 @@ export const droneSchema = z.object({
     .optional()
     .default(""),
 });
+
+// Validates manual telemetry readings and an optional droneId for AI predictions.
+export const telemetrySchema = z.object({
+  vibration: z
+    .number({ message: "Vibration must be a number" })
+    .min(0, "Vibration must be between 0 and 20")
+    .max(20, "Vibration must be between 0 and 20"),
+  temperature: z
+    .number({ message: "Temperature must be a number" })
+    .min(-20, "Temperature must be between -20 and 150")
+    .max(150, "Temperature must be between -20 and 150"),
+  voltage: z
+    .number({ message: "Voltage must be a number" })
+    .min(0, "Voltage must be between 0 and 30")
+    .max(30, "Voltage must be between 0 and 30"),
+  current: z
+    .number({ message: "Current must be a number" })
+    .min(0, "Current must be between 0 and 100")
+    .max(100, "Current must be between 0 and 100"),
+  rpm: z
+    .number({ message: "RPM must be a number" })
+    .min(0, "RPM must be between 0 and 15000")
+    .max(15000, "RPM must be between 0 and 15000"),
+  droneId: z
+    .string({ message: "Drone ID must be text" })
+    .trim()
+    .nullish(),
+});
