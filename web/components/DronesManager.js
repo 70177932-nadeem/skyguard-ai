@@ -223,7 +223,7 @@ export default function DronesManager() {
         {/* Shared Add / Edit drone form */}
         <section
           ref={formRef}
-          className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6 lg:col-span-5"
+          className="min-w-0 rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6 lg:col-span-5"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-white">
@@ -334,7 +334,7 @@ export default function DronesManager() {
         </section>
 
         {/* Drone cards list */}
-        <section className="space-y-4 lg:col-span-7">
+        <section className="min-w-0 space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between gap-2 px-1">
             <h2 className="text-lg font-semibold text-white">Your Fleet</h2>
             {!loadingList && (
