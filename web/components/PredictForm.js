@@ -3,16 +3,21 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import TelemetryGuideBox from "@/components/TelemetryGuideBox";
 
-// Configuration for each of the 5 telemetry sliders and number inputs.
+// Configuration for each telemetry slider: range, beginner help text, and warning zones.
 const TELEMETRY_FIELDS = [
   {
     key: "vibration",
     label: "Vibration",
-    unit: "mm/s",
+    unit: "g",
     min: 0,
     max: 5,
     step: 0.01,
+    whatItIs: "How much the drone shakes. A healthy drone shakes very little.",
+    whereToFind:
+      "Flight controller log (VIBE graph in Mission Planner or QGroundControl).",
+    zones: { direction: "high", normalMax: 1.3, warningMax: 2.0 },
   },
   {
     key: "temperature",
@@ -21,14 +26,22 @@ const TELEMETRY_FIELDS = [
     min: 15,
     max: 110,
     step: 1,
+    whatItIs: "How hot the motor or ESC is.",
+    whereToFind:
+      "ESC or motor temperature sensor, or an infrared thermometer after landing.",
+    zones: { direction: "high", normalMax: 55, warningMax: 65 },
   },
   {
     key: "voltage",
-    label: "Voltage",
+    label: "Battery voltage",
     unit: "V",
     min: 10,
     max: 17,
     step: 0.1,
+    whatItIs:
+      "How much charge the battery has. Lower voltage means a weaker battery.",
+    whereToFind: "Battery checker, power module or flight controller log.",
+    zones: { direction: "low", normalMin: 14.8, warningMin: 13.8 },
   },
   {
     key: "current",
@@ -37,6 +50,9 @@ const TELEMETRY_FIELDS = [
     min: 2,
     max: 60,
     step: 0.1,
+    whatItIs: "How hard the motors are working and how much power they use.",
+    whereToFind: "Power module or flight controller log.",
+    zones: { direction: "high", normalMax: 22, warningMax: 26 },
   },
   {
     key: "rpm",
@@ -45,8 +61,85 @@ const TELEMETRY_FIELDS = [
     min: 1500,
     max: 8000,
     step: 50,
+    whatItIs: "How fast the motors spin.",
+    whereToFind: "ESC telemetry (BLHeli or DShot) or flight controller log.",
+    zones: { direction: "low", normalMin: 5000, warningMin: 4800 },
   },
 ];
+
+// Realistic base ranges and noise amplitudes for the "Simulate flight" button.
+const SIMULATION_SCENARIOS = [
+  {
+    // Healthy flight readings
+    vibration: [0.5, 1.1, 0.12],
+    temperature: [36, 50, 3],
+    voltage: [14.9, 16.2, 0.2],
+    current: [13, 20.5, 1.0],
+    rpm: [5150, 6200, 150],
+  },
+  {
+    // Motor-fault-like readings (high shake, heat, and current; lower RPM)
+    vibration: [2.1, 3.6, 0.25],
+    temperature: [66, 92, 4],
+    voltage: [14.6, 15.6, 0.2],
+    current: [26.5, 40, 2.0],
+    rpm: [4000, 4750, 150],
+  },
+  {
+    // Battery-fault-like readings (low voltage, slightly elevated load)
+    vibration: [0.6, 1.25, 0.12],
+    temperature: [46, 60, 3],
+    voltage: [12.0, 13.6, 0.25],
+    current: [21.5, 27.5, 1.5],
+    rpm: [4650, 5050, 100],
+  },
+];
+
+// Styles for the live zone status pill shown next to each input value.
+const STATUS_STYLES = {
+  normal: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
+  warning: "border-yellow-500/40 bg-yellow-500/15 text-yellow-300",
+  highRisk: "border-red-500/40 bg-red-500/15 text-red-300",
+  empty: "border-slate-700 bg-slate-800/70 text-slate-400",
+};
+
+// Returns the live status label and color classes for a single field reading.
+function getFieldStatus(field, rawValue) {
+  const num = Number(rawValue);
+  if (rawValue === "" || !Number.isFinite(num)) {
+    return { label: "—", className: STATUS_STYLES.empty };
+  }
+
+  const { zones } = field;
+  if (zones.direction === "high") {
+    if (num <= zones.normalMax) {
+      return { label: "Normal", className: STATUS_STYLES.normal };
+    }
+    if (num <= zones.warningMax) {
+      return { label: "Warning", className: STATUS_STYLES.warning };
+    }
+    return { label: "High risk", className: STATUS_STYLES.highRisk };
+  }
+
+  // Lower values are worse (battery voltage and motor RPM).
+  if (num >= zones.normalMin) {
+    return { label: "Normal", className: STATUS_STYLES.normal };
+  }
+  if (num >= zones.warningMin) {
+    return { label: "Warning", className: STATUS_STYLES.warning };
+  }
+  return { label: "High risk", className: STATUS_STYLES.highRisk };
+}
+
+// Picks a random number inside [baseMin, baseMax] + noise, clamped and snapped to field.step.
+function generateFieldReading(field, [baseMin, baseMax, noise]) {
+  const base = baseMin + Math.random() * (baseMax - baseMin);
+  const jitter = (Math.random() * 2 - 1) * noise;
+  const clamped = Math.min(field.max, Math.max(field.min, base + jitter));
+  const stepped = Math.round(clamped / field.step) * field.step;
+  const decimals = field.step < 1 ? String(field.step).split(".")[1]?.length || 0 : 0;
+  return Number(stepped.toFixed(decimals));
+}
 
 // Preset example readings for quick testing.
 const PRESETS = [
@@ -164,6 +257,20 @@ export default function PredictForm() {
     setError("");
   }
 
+  // Fill all 5 inputs with a randomly chosen realistic flight scenario plus small noise.
+  function handleSimulateFlight() {
+    const scenario =
+      SIMULATION_SCENARIOS[
+        Math.floor(Math.random() * SIMULATION_SCENARIOS.length)
+      ];
+    const simulated = {};
+    for (const field of TELEMETRY_FIELDS) {
+      simulated[field.key] = generateFieldReading(field, scenario[field.key]);
+    }
+    setReadings(simulated);
+    setError("");
+  }
+
   // Validate inputs and send the telemetry payload to POST /api/predictions.
   async function handleSubmit(event) {
     event.preventDefault();
@@ -258,11 +365,23 @@ export default function PredictForm() {
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         {/* Telemetry input form */}
         <section className="min-w-0 rounded-2xl border border-slate-800 bg-[#0d1b36] p-4 shadow-2xl sm:p-6 lg:col-span-7">
-          {/* Example preset buttons */}
+          {/* Collapsible beginner guide */}
+          <TelemetryGuideBox />
+
+          {/* Example preset buttons and random flight simulator */}
           <div className="mb-5">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-              Load Example Values
-            </p>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+                Load Example Values
+              </p>
+              <button
+                type="button"
+                onClick={handleSimulateFlight}
+                className="cursor-pointer rounded-xl border border-cyan-400/50 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-400/20"
+              >
+                Simulate flight
+              </button>
+            </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {PRESETS.map((preset) => (
                 <button
@@ -316,6 +435,8 @@ export default function PredictForm() {
                   rawVal !== "" && Number.isFinite(parsedNum)
                     ? Math.min(field.max, Math.max(field.min, parsedNum))
                     : field.min;
+                // Compute live Normal / Warning / High risk badge from current input value.
+                const status = getFieldStatus(field, rawVal);
 
                 return (
                   <div
@@ -332,12 +453,12 @@ export default function PredictForm() {
                           ({field.unit})
                         </span>
                       </label>
-                      <span className="text-xs text-slate-400">
+                      <span className="shrink-0 text-xs text-slate-400">
                         {field.min} – {field.max}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
                       <input
                         id={`${field.key}-slider`}
                         aria-label={`${field.label} slider`}
@@ -349,22 +470,45 @@ export default function PredictForm() {
                         onChange={(e) =>
                           handleSliderChange(field.key, e.target.value)
                         }
-                        className="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
+                        className="h-2 min-w-[120px] flex-1 cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
                       />
-                      <input
-                        id={`${field.key}-number`}
-                        name={field.key}
-                        type="number"
-                        min={field.min}
-                        max={field.max}
-                        step={field.step}
-                        required
-                        value={rawVal}
-                        onChange={(e) =>
-                          handleNumberChange(field.key, e.target.value)
-                        }
-                        className="w-24 shrink-0 rounded-lg border border-slate-700 bg-[#0d1b36] px-2.5 py-1.5 text-right text-sm font-medium text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-                      />
+                      <div className="flex shrink-0 items-center gap-2">
+                        <input
+                          id={`${field.key}-number`}
+                          name={field.key}
+                          type="number"
+                          min={field.min}
+                          max={field.max}
+                          step={field.step}
+                          required
+                          value={rawVal}
+                          onChange={(e) =>
+                            handleNumberChange(field.key, e.target.value)
+                          }
+                          className="w-20 rounded-lg border border-slate-700 bg-[#0d1b36] px-2.5 py-1.5 text-right text-sm font-medium text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 sm:w-24"
+                        />
+                        <span
+                          className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${status.className}`}
+                        >
+                          {status.label}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Beginner-friendly help text */}
+                    <div className="mt-2.5 space-y-1 border-t border-slate-800/80 pt-2 text-xs leading-relaxed text-slate-400">
+                      <p>
+                        <span className="font-medium text-slate-300">
+                          What it is:
+                        </span>{" "}
+                        {field.whatItIs}
+                      </p>
+                      <p>
+                        <span className="font-medium text-slate-300">
+                          Where to find it:
+                        </span>{" "}
+                        {field.whereToFind}
+                      </p>
                     </div>
                   </div>
                 );
@@ -379,6 +523,11 @@ export default function PredictForm() {
               {submitting ? "Running AI Prediction..." : "Run Prediction"}
             </button>
           </form>
+
+          <p className="mt-4 text-xs leading-relaxed text-slate-400">
+            Zones are based on the simulated training data of this prototype, not
+            on a manufacturer standard.
+          </p>
         </section>
 
         {/* Prediction result card */}
