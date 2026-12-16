@@ -14,6 +14,7 @@ export default function Navbar({ userName, userRole = "user" }) {
     { href: "/dashboard", label: "Dashboard" },
     { href: "/drones", label: "My Drones" },
     { href: "/predict", label: "New Prediction" },
+    { href: "/history", label: "History" },
     ...(isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 

@@ -17,7 +17,7 @@ const TELEMETRY_FIELDS = [
     whatItIs: "How much the drone shakes. A healthy drone shakes very little.",
     whereToFind:
       "Flight controller log (VIBE graph in Mission Planner or QGroundControl).",
-    zones: { direction: "high", normalMax: 1.3, warningMax: 2.0 },
+    zones: { direction: "high", normalMax: 1.0, warningMax: 1.5 },
   },
   {
     key: "temperature",
@@ -29,7 +29,7 @@ const TELEMETRY_FIELDS = [
     whatItIs: "How hot the motor or ESC is.",
     whereToFind:
       "ESC or motor temperature sensor, or an infrared thermometer after landing.",
-    zones: { direction: "high", normalMax: 55, warningMax: 65 },
+    zones: { direction: "high", normalMax: 62, warningMax: 75 },
   },
   {
     key: "voltage",
@@ -41,7 +41,7 @@ const TELEMETRY_FIELDS = [
     whatItIs:
       "How much charge the battery has. Lower voltage means a weaker battery.",
     whereToFind: "Battery checker, power module or flight controller log.",
-    zones: { direction: "low", normalMin: 14.8, warningMin: 13.8 },
+    zones: { direction: "low", normalMin: 14.0, warningMin: 13.2 },
   },
   {
     key: "current",
@@ -52,7 +52,7 @@ const TELEMETRY_FIELDS = [
     step: 0.1,
     whatItIs: "How hard the motors are working and how much power they use.",
     whereToFind: "Power module or flight controller log.",
-    zones: { direction: "high", normalMax: 22, warningMax: 26 },
+    zones: { direction: "high", normalMax: 30, warningMax: 35 },
   },
   {
     key: "rpm",
@@ -63,7 +63,7 @@ const TELEMETRY_FIELDS = [
     step: 50,
     whatItIs: "How fast the motors spin.",
     whereToFind: "ESC telemetry (BLHeli or DShot) or flight controller log.",
-    zones: { direction: "low", normalMin: 5000, warningMin: 4800 },
+    zones: { direction: "low", normalMin: 4800, warningMin: 4500 },
   },
 ];
 
@@ -525,8 +525,8 @@ export default function PredictForm() {
           </form>
 
           <p className="mt-4 text-xs leading-relaxed text-slate-400">
-            Zones are based on the simulated training data of this prototype, not
-            on a manufacturer standard.
+            Zones come from the 5th to 95th percentile of the simulated training
+            data, not a manufacturer standard.
           </p>
         </section>
 

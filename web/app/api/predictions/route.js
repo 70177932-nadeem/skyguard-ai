@@ -1,36 +1,85 @@
-// Handles POST /api/predictions to run AI telemetry analysis and save results.
+// Handles GET and POST /api/predictions for the logged-in user's telemetry predictions.
 import { unstable_rethrow } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import { isValidObjectId } from "@/lib/drones";
 import { predictTelemetry } from "@/lib/fastapi";
+import { serializePrediction } from "@/lib/predictions";
 import { getCurrentUser } from "@/lib/session";
 import { telemetrySchema } from "@/lib/validators";
 import Drone from "@/models/Drone";
 import Prediction from "@/models/Prediction";
 
 const DAILY_PREDICTION_LIMIT = 20;
+const DEFAULT_PAGE_LIMIT = 10;
+const MAX_PAGE_LIMIT = 50;
 
 /**
- * Converts a saved Prediction document into a plain JSON-safe object.
+ * Lists paginated predictions belonging only to the logged-in user, newest first.
+ * Supports ?page=1&limit=10 and optional ?droneId=... filtering.
  */
-function serializePrediction(doc) {
-  return {
-    id: doc._id.toString(),
-    userId: doc.userId.toString(),
-    droneId: doc.droneId ? doc.droneId.toString() : null,
-    vibration: doc.vibration,
-    temperature: doc.temperature,
-    voltage: doc.voltage,
-    current: doc.current,
-    rpm: doc.rpm,
-    prediction: doc.prediction,
-    healthScore: doc.healthScore,
-    riskLevel: doc.riskLevel,
-    probabilities: doc.probabilities,
-    recommendation: doc.recommendation,
-    source: doc.source,
-    createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
-  };
+export async function GET(request) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Parse pagination query parameters with safe defaults and bounds.
+    const searchParams = request.nextUrl.searchParams;
+    const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
+    const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+
+    const parsedLimit = Number.parseInt(
+      searchParams.get("limit") || String(DEFAULT_PAGE_LIMIT),
+      10
+    );
+    const limit =
+      Number.isFinite(parsedLimit) && parsedLimit >= 1
+        ? Math.min(parsedLimit, MAX_PAGE_LIMIT)
+        : DEFAULT_PAGE_LIMIT;
+
+    const droneId = (searchParams.get("droneId") || "").trim();
+
+    // If a droneId filter is given but is not a valid ObjectId, return an empty page safely.
+    if (droneId && !isValidObjectId(droneId)) {
+      return Response.json(
+        { items: [], total: 0, page, pages: 1 },
+        { status: 200 }
+      );
+    }
+
+    await connectDB();
+
+    // Always filter by userId so users only ever see their own predictions.
+    const filter = { userId: user.id };
+    if (droneId) {
+      filter.droneId = droneId;
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [total, rows] = await Promise.all([
+      Prediction.countDocuments(filter),
+      Prediction.find(filter)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .populate({ path: "droneId", model: Drone, select: "name" })
+        .lean(),
+    ]);
+
+    const pages = Math.max(1, Math.ceil(total / limit));
+    const items = rows.map(serializePrediction);
+
+    return Response.json({ items, total, page, pages }, { status: 200 });
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("GET /api/predictions error:", error);
+    return Response.json(
+      { error: "Unable to load predictions right now." },
+      { status: 500 }
+    );
+  }
 }
 
 /**
