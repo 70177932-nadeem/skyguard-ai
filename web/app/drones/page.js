@@ -16,7 +16,7 @@ async function DronesContent() {
 
   return (
     <>
-      <Navbar userName={user.name} />
+      <Navbar userName={user.name} userRole={user.role} />
       <DronesManager />
     </>
   );

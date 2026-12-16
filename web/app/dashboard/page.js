@@ -22,7 +22,7 @@ async function DashboardContent() {
 
   return (
     <>
-      <Navbar userName={user.name} />
+      <Navbar userName={user.name} userRole={user.role} />
 
       <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:py-10">
         {/* Welcome card */}

@@ -5,14 +5,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
 
-export default function Navbar({ userName }) {
+export default function Navbar({ userName, userRole = "user" }) {
   const pathname = usePathname();
+  const isAdmin = userRole === "admin";
 
   // Navigation links for the authenticated SkyGuard AI pages.
   const navLinks = [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/drones", label: "My Drones" },
     { href: "/predict", label: "New Prediction" },
+    ...(isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 
   return (

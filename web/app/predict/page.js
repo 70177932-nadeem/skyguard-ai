@@ -16,7 +16,7 @@ async function PredictContent() {
 
   return (
     <>
-      <Navbar userName={user.name} />
+      <Navbar userName={user.name} userRole={user.role} />
       <PredictForm />
     </>
   );

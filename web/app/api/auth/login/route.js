@@ -1,5 +1,6 @@
 // Handles POST /api/auth/login to verify user credentials and issue a session cookie.
 import bcrypt from "bcryptjs";
+import { isAdminEmail } from "@/lib/admin";
 import { connectDB } from "@/lib/db";
 import { createSession } from "@/lib/session";
 import { loginSchema } from "@/lib/validators";
@@ -45,6 +46,12 @@ export async function POST(request) {
       );
     }
 
+    // Promote the user to admin on login if their email is listed in ADMIN_EMAILS.
+    if (isAdminEmail(user.email) && user.role !== "admin") {
+      user.role = "admin";
+      await user.save();
+    }
+
     // Store a signed 7-day session cookie for the authenticated user.
     await createSession(user._id.toString());
 
@@ -54,6 +61,7 @@ export async function POST(request) {
           id: user._id.toString(),
           name: user.name,
           email: user.email,
+          role: user.role || "user",
           createdAt: user.createdAt,
         },
       },

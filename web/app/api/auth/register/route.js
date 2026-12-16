@@ -1,5 +1,6 @@
 // Handles POST /api/auth/register to validate input, create a new user, and start a session.
 import bcrypt from "bcryptjs";
+import { isAdminEmail } from "@/lib/admin";
 import { connectDB } from "@/lib/db";
 import { createSession } from "@/lib/session";
 import { registerSchema } from "@/lib/validators";
@@ -43,6 +44,12 @@ export async function POST(request) {
       passwordHash,
     });
 
+    // Assign the admin role on the server only if the email matches ADMIN_EMAILS.
+    if (isAdminEmail(user.email)) {
+      user.role = "admin";
+      await user.save();
+    }
+
     // Issue the signed session cookie for the newly created user.
     await createSession(user._id.toString());
 
@@ -52,6 +59,7 @@ export async function POST(request) {
           id: user._id.toString(),
           name: user.name,
           email: user.email,
+          role: user.role || "user",
           createdAt: user.createdAt,
         },
       },
