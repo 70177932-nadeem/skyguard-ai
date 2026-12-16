@@ -1,0 +1,16 @@
+class,feature,p05,median,p95
+Healthy,vibration,0.5,0.69,0.93
+Healthy,temperature,32.39,47.3,65.69
+Healthy,voltage,13.98,14.79,15.99
+Healthy,current,12.54,20.94,30.21
+Healthy,rpm,4840.95,5732.0,6476.2
+Motor Fault,vibration,0.64,1.06,2.25
+Motor Fault,temperature,39.95,61.27,103.29
+Motor Fault,voltage,13.89,14.7,15.91
+Motor Fault,current,13.97,23.51,32.16
+Motor Fault,rpm,4651.85,5624.5,6495.15
+Battery Fault,vibration,0.5,0.69,0.9
+Battery Fault,temperature,31.49,45.37,61.82
+Battery Fault,voltage,11.83,13.28,15.11
+Battery Fault,current,13.82,21.79,27.87
+Battery Fault,rpm,4851.65,5513.5,6217.25
