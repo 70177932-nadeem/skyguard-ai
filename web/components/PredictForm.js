@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import BeginnerPredictMode from "@/components/BeginnerPredictMode";
 import TelemetryGuideBox from "@/components/TelemetryGuideBox";
 
 // Configuration for each telemetry slider: range, beginner help text, and warning zones.
@@ -185,6 +186,9 @@ const RISK_BADGE_STYLES = {
 export default function PredictForm() {
   const router = useRouter();
 
+  // Mode toggle ("beginner" by default, or "advanced" for manual sliders).
+  const [mode, setMode] = useState("beginner");
+
   // Store input values as strings/numbers so typing in the number box feels natural.
   const [readings, setReadings] = useState({
     vibration: 0.8,
@@ -271,27 +275,18 @@ export default function PredictForm() {
     setError("");
   }
 
-  // Validate inputs and send the telemetry payload to POST /api/predictions.
-  async function handleSubmit(event) {
-    event.preventDefault();
+  // Switch between Beginner and Advanced modes and reset stale results/errors.
+  function handleModeChange(nextMode) {
+    setMode(nextMode);
     setError("");
+    setResult(null);
+  }
 
-    const payload = {};
-    for (const field of TELEMETRY_FIELDS) {
-      const raw = readings[field.key];
-      const num = Number(raw);
-      if (raw === "" || !Number.isFinite(num)) {
-        setError(`Please enter a valid number for ${field.label}.`);
-        return;
-      }
-      payload[field.key] = num;
-    }
-
-    if (selectedDroneId) {
-      payload.droneId = selectedDroneId;
-    }
-
+  // Send a telemetry payload to POST /api/predictions (used by both modes).
+  async function submitPrediction(payload) {
+    setError("");
     setSubmitting(true);
+
     try {
       const response = await fetch("/api/predictions", {
         method: "POST",
@@ -324,6 +319,29 @@ export default function PredictForm() {
     }
   }
 
+  // Validate inputs and send the telemetry payload to POST /api/predictions.
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
+
+    const payload = { source: "manual" };
+    for (const field of TELEMETRY_FIELDS) {
+      const raw = readings[field.key];
+      const num = Number(raw);
+      if (raw === "" || !Number.isFinite(num)) {
+        setError(`Please enter a valid number for ${field.label}.`);
+        return;
+      }
+      payload[field.key] = num;
+    }
+
+    if (selectedDroneId) {
+      payload.droneId = selectedDroneId;
+    }
+
+    await submitPrediction(payload);
+  }
+
   // Convert probabilities object values (0..1 or 0..100) into clean 0..100 percentages.
   const probabilityEntries = result?.probabilities
     ? Object.entries(result.probabilities).map(([label, value]) => {
@@ -339,17 +357,55 @@ export default function PredictForm() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:py-8">
-      {/* Page header */}
+      {/* Page header with Beginner / Advanced mode switch */}
       <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-          AI Diagnostics
-        </p>
-        <h1 className="mt-1.5 text-2xl font-bold text-white sm:text-3xl">
-          New Telemetry Prediction
-        </h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Adjust sensor readings or load a sample scenario to analyze drone health.
-        </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+              AI Diagnostics
+            </p>
+            <h1 className="mt-1.5 text-2xl font-bold text-white sm:text-3xl">
+              New Telemetry Prediction
+            </h1>
+            <p className="mt-1 text-sm text-slate-400">
+              {mode === "beginner"
+                ? "Answer 4 simple questions for a quick pre-flight check."
+                : "Adjust sensor readings or load a sample scenario to analyze drone health."}
+            </p>
+          </div>
+
+          {/* Two-button mode switch */}
+          <div
+            role="group"
+            aria-label="Prediction mode"
+            className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-slate-700 bg-[#071124] p-1 sm:w-auto sm:shrink-0"
+          >
+            <button
+              type="button"
+              aria-pressed={mode === "beginner"}
+              onClick={() => handleModeChange("beginner")}
+              className={`min-h-[40px] cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                mode === "beginner"
+                  ? "bg-cyan-400 text-slate-950 shadow-sm"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              Beginner
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === "advanced"}
+              onClick={() => handleModeChange("advanced")}
+              className={`min-h-[40px] cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                mode === "advanced"
+                  ? "bg-cyan-400 text-slate-950 shadow-sm"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              Advanced
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Error banner (including 429 daily limit and 502 service busy messages) */}
@@ -362,7 +418,21 @@ export default function PredictForm() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+      {mode === "beginner" ? (
+        <BeginnerPredictMode
+          drones={drones}
+          loadingDrones={loadingDrones}
+          selectedDroneId={selectedDroneId}
+          onSelectDrone={setSelectedDroneId}
+          submitting={submitting}
+          result={result}
+          riskBadgeStyles={RISK_BADGE_STYLES}
+          onSubmit={submitPrediction}
+          onValidationError={setError}
+          onSwitchToAdvanced={() => handleModeChange("advanced")}
+        />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         {/* Telemetry input form */}
         <section className="min-w-0 rounded-2xl border border-slate-800 bg-[#0d1b36] p-4 shadow-2xl sm:p-6 lg:col-span-7">
           {/* Collapsible beginner guide */}
@@ -625,7 +695,8 @@ export default function PredictForm() {
             </div>
           )}
         </section>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

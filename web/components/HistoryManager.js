@@ -12,6 +12,20 @@ const RISK_BADGE_STYLES = {
   High: "border-red-500/40 bg-red-500/15 text-red-300",
 };
 
+// Returns the label and colors for the Beginner / Advanced source badge.
+function getSourceBadge(source) {
+  if (source === "beginner") {
+    return {
+      label: "Beginner",
+      className: "border-cyan-500/40 bg-cyan-500/15 text-cyan-300",
+    };
+  }
+  return {
+    label: "Advanced",
+    className: "border-slate-600 bg-slate-800/80 text-slate-300",
+  };
+}
+
 // Labels and units for the five telemetry readings shown in the details panel.
 const READING_ITEMS = [
   { key: "vibration", label: "Vibration", unit: "g" },
@@ -329,6 +343,7 @@ export default function HistoryManager() {
                   <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
                     <th className="px-4 py-3 font-semibold">Date</th>
                     <th className="px-4 py-3 font-semibold">Drone</th>
+                    <th className="px-4 py-3 font-semibold">Source</th>
                     <th className="px-4 py-3 font-semibold">Prediction</th>
                     <th className="px-4 py-3 font-semibold">Health Score</th>
                     <th className="px-4 py-3 font-semibold">Risk</th>
@@ -342,6 +357,7 @@ export default function HistoryManager() {
                     const isSelected = selectedPrediction?.id === item.id;
                     const isConfirming = confirmDeleteId === item.id;
                     const isDeleting = deletingId === item.id;
+                    const sourceBadge = getSourceBadge(item.source);
 
                     return (
                       <tr
@@ -358,6 +374,13 @@ export default function HistoryManager() {
                           {item.droneName || (
                             <span className="text-slate-500">No drone</span>
                           )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${sourceBadge.className}`}
+                          >
+                            {sourceBadge.label}
+                          </span>
                         </td>
                         <td className="px-4 py-3 font-medium text-white">
                           {item.prediction}
@@ -428,6 +451,7 @@ export default function HistoryManager() {
                 const isSelected = selectedPrediction?.id === item.id;
                 const isConfirming = confirmDeleteId === item.id;
                 const isDeleting = deletingId === item.id;
+                const sourceBadge = getSourceBadge(item.source);
 
                 return (
                   <article
@@ -448,14 +472,21 @@ export default function HistoryManager() {
                           {item.droneName || "No drone"}
                         </p>
                       </div>
-                      <span
-                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                          RISK_BADGE_STYLES[item.riskLevel] ||
-                          "border-slate-700 bg-slate-800 text-slate-300"
-                        }`}
-                      >
-                        {item.riskLevel}
-                      </span>
+                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${sourceBadge.className}`}
+                        >
+                          {sourceBadge.label}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                            RISK_BADGE_STYLES[item.riskLevel] ||
+                            "border-slate-700 bg-slate-800 text-slate-300"
+                          }`}
+                        >
+                          {item.riskLevel}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="mt-3 flex items-center justify-between gap-2 text-xs text-slate-400">
@@ -575,7 +606,14 @@ export default function HistoryManager() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                  getSourceBadge(selectedPrediction.source).className
+                }`}
+              >
+                {getSourceBadge(selectedPrediction.source).label}
+              </span>
               <span
                 className={`rounded-full border px-3 py-1 text-xs font-semibold ${
                   RISK_BADGE_STYLES[selectedPrediction.riskLevel] ||

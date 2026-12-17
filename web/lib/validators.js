@@ -79,4 +79,6 @@ export const telemetrySchema = z.object({
     .string({ message: "Drone ID must be text" })
     .trim()
     .nullish(),
+  // Optional submission source; unknown values are ignored and default to "manual".
+  source: z.enum(["manual", "beginner"]).catch("manual"),
 });

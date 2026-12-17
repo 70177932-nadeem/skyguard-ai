@@ -107,7 +107,7 @@ export async function POST(request) {
       return Response.json({ error: message }, { status: 400 });
     }
 
-    const { vibration, temperature, voltage, current, rpm } = parsed.data;
+    const { vibration, temperature, voltage, current, rpm, source } = parsed.data;
     const rawDroneId = parsed.data.droneId || "";
 
     await connectDB();
@@ -178,7 +178,7 @@ export async function POST(request) {
       riskLevel: aiResult.risk_level,
       probabilities: aiResult.probabilities,
       recommendation: aiResult.recommendation,
-      source: "manual",
+      source: source === "beginner" ? "beginner" : "manual",
     });
 
     return Response.json(serializePrediction(savedPrediction), { status: 201 });
