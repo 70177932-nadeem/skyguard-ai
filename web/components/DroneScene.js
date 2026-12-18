@@ -1,11 +1,43 @@
-// Client component that renders the 3D SkyGuard quadcopter in a WebGL canvas
-// with hover motion, spinning props, floating particles, pointer parallax,
-// automatic pause when hidden/off-screen, reduced-motion support, and an SVG fallback.
+// Client component that renders the 3D SkyGuard quadcopter in a WebGL canvas.
+// Features hover bobbing, slow rotation, spinning propellers, soft orange & sky point lights,
+// pointer parallax, tab/offscreen auto-pause, full resource disposal, reduced-motion still frame,
+// and a warm SVG drone fallback when WebGL is missing.
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import {
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  CapsuleGeometry,
+  CylinderGeometry,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  PointLight,
+  Points,
+  PointsMaterial,
+  Scene,
+  SphereGeometry,
+  TorusGeometry,
+  WebGLRenderer,
+} from "three";
 import { createDrone } from "@/lib/droneModel";
+
+// Bundle only the Three.js classes needed by createDrone so tree-shaking stays effective.
+const DRONE_THREE = {
+  BoxGeometry,
+  CapsuleGeometry,
+  CylinderGeometry,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  SphereGeometry,
+  TorusGeometry,
+};
 
 // Checks whether the browser supports WebGL before creating a renderer.
 function isWebGLAvailable() {
@@ -20,57 +52,57 @@ function isWebGLAvailable() {
   }
 }
 
-// Simple SVG drone illustration shown when WebGL is unavailable.
+// Clean SVG quadcopter illustration shown when WebGL is unavailable.
 function DroneSvgFallback() {
   return (
     <div
       role="img"
       aria-label="Illustration of the SkyGuard AI quadcopter drone"
-      className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-2xl border border-cyan-500/20 bg-[#071124]"
+      className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#1B120E]/80"
     >
-      {/* Subtle cyan background glow */}
+      {/* Soft warm orange & sky-blue glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.16),transparent_65%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(255,140,66,0.24),transparent_62%),radial-gradient(circle_at_75%_25%,rgba(56,189,248,0.14),transparent_45%)]"
       />
       <svg
         viewBox="0 0 320 220"
-        className="relative h-56 w-auto max-w-full drop-shadow-[0_12px_28px_rgba(34,211,238,0.18)]"
+        className="relative h-56 w-auto max-w-full drop-shadow-[0_14px_30px_rgba(255,107,26,0.25)]"
         fill="none"
       >
-        {/* Faint grid horizon */}
+        {/* Subtle horizon lines */}
         <path
-          d="M20 185 H300 M55 165 H265 M90 145 H230"
-          stroke="#22d3ee"
-          strokeOpacity="0.18"
+          d="M28 184 H292 M64 166 H256"
+          stroke="#FF8C42"
+          strokeOpacity="0.22"
           strokeWidth="1"
         />
         {/* Diagonal quadcopter arms */}
-        <line x1="88" y1="68" x2="232" y2="148" stroke="#334155" strokeWidth="9" strokeLinecap="round" />
-        <line x1="232" y1="68" x2="88" y2="148" stroke="#334155" strokeWidth="9" strokeLinecap="round" />
+        <line x1="88" y1="68" x2="232" y2="148" stroke="#4D3E36" strokeWidth="9" strokeLinecap="round" />
+        <line x1="232" y1="68" x2="88" y2="148" stroke="#4D3E36" strokeWidth="9" strokeLinecap="round" />
 
         {/* Propellers */}
-        <ellipse cx="88" cy="68" rx="34" ry="8" fill="#64748b" fillOpacity="0.35" stroke="#94a3b8" strokeWidth="1.5" />
-        <ellipse cx="232" cy="68" rx="34" ry="8" fill="#64748b" fillOpacity="0.35" stroke="#94a3b8" strokeWidth="1.5" />
-        <ellipse cx="88" cy="148" rx="34" ry="8" fill="#64748b" fillOpacity="0.35" stroke="#94a3b8" strokeWidth="1.5" />
-        <ellipse cx="232" cy="148" rx="34" ry="8" fill="#64748b" fillOpacity="0.35" stroke="#94a3b8" strokeWidth="1.5" />
+        <ellipse cx="88" cy="68" rx="34" ry="8" fill="#F6EDE4" fillOpacity="0.22" stroke="#F6EDE4" strokeOpacity="0.55" strokeWidth="1.5" />
+        <ellipse cx="232" cy="68" rx="34" ry="8" fill="#F6EDE4" fillOpacity="0.22" stroke="#F6EDE4" strokeOpacity="0.55" strokeWidth="1.5" />
+        <ellipse cx="88" cy="148" rx="34" ry="8" fill="#F6EDE4" fillOpacity="0.22" stroke="#F6EDE4" strokeOpacity="0.55" strokeWidth="1.5" />
+        <ellipse cx="232" cy="148" rx="34" ry="8" fill="#F6EDE4" fillOpacity="0.22" stroke="#F6EDE4" strokeOpacity="0.55" strokeWidth="1.5" />
 
         {/* Motor pods */}
-        <circle cx="88" cy="68" r="10" fill="#1e293b" stroke="#22d3ee" strokeWidth="2" />
-        <circle cx="232" cy="68" r="10" fill="#1e293b" stroke="#22d3ee" strokeWidth="2" />
-        <circle cx="88" cy="148" r="10" fill="#1e293b" stroke="#22d3ee" strokeWidth="2" />
-        <circle cx="232" cy="148" r="10" fill="#1e293b" stroke="#22d3ee" strokeWidth="2" />
+        <circle cx="88" cy="68" r="10" fill="#261E1A" stroke="#FF6B1A" strokeWidth="2" />
+        <circle cx="232" cy="68" r="10" fill="#261E1A" stroke="#FF6B1A" strokeWidth="2" />
+        <circle cx="88" cy="148" r="10" fill="#261E1A" stroke="#FF6B1A" strokeWidth="2" />
+        <circle cx="232" cy="148" r="10" fill="#261E1A" stroke="#FF6B1A" strokeWidth="2" />
 
         {/* Rear red LEDs and front green LEDs */}
-        <circle cx="88" cy="79" r="3.5" fill="#ef4444" />
-        <circle cx="232" cy="79" r="3.5" fill="#ef4444" />
-        <circle cx="88" cy="159" r="3.5" fill="#4ade80" />
-        <circle cx="232" cy="159" r="3.5" fill="#4ade80" />
+        <circle cx="88" cy="79" r="3.5" fill="#EF4444" />
+        <circle cx="232" cy="79" r="3.5" fill="#EF4444" />
+        <circle cx="88" cy="159" r="3.5" fill="#12B76A" />
+        <circle cx="232" cy="159" r="3.5" fill="#12B76A" />
 
-        {/* Central body and top plate */}
-        <rect x="132" y="80" width="56" height="56" rx="22" fill="#0f172a" stroke="#334155" strokeWidth="2" />
-        <circle cx="160" cy="108" r="11" stroke="#22d3ee" strokeWidth="2.5" />
-        <circle cx="160" cy="138" r="6" fill="#020617" stroke="#22d3ee" strokeWidth="1.5" />
+        {/* Central body, orange top ring, and sky-blue camera lens */}
+        <rect x="132" y="80" width="56" height="56" rx="22" fill="#1F1814" stroke="#4D3E36" strokeWidth="2" />
+        <circle cx="160" cy="108" r="11" stroke="#FF6B1A" strokeWidth="2.5" />
+        <circle cx="160" cy="138" r="6" fill="#120D0B" stroke="#38BDF8" strokeWidth="1.6" />
       </svg>
     </div>
   );
@@ -95,8 +127,8 @@ export default function DroneScene() {
 
     let renderer;
     try {
-      // Enable antialiasing on desktop only to keep mobile GPUs fast.
-      renderer = new THREE.WebGLRenderer({
+      // Enable antialiasing on desktop only so mobile GPUs stay fast.
+      renderer = new WebGLRenderer({
         antialias: isDesktop,
         alpha: true,
         powerPreference: "high-performance",
@@ -106,7 +138,7 @@ export default function DroneScene() {
       return () => cancelAnimationFrame(id);
     }
 
-    // Cap pixel ratio at 1.5 so high-DPI screens stay smooth.
+    // Cap pixel ratio at 1.5 so high-DPI screens remain smooth.
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.display = "block";
@@ -115,88 +147,81 @@ export default function DroneScene() {
     container.appendChild(renderer.domElement);
 
     // --- Scene and camera ---
-    const scene = new THREE.Scene();
+    const scene = new Scene();
     const initialWidth = container.clientWidth || 360;
     const initialHeight = container.clientHeight || 320;
     renderer.setSize(initialWidth, initialHeight, false);
 
-    const camera = new THREE.PerspectiveCamera(
+    const camera = new PerspectiveCamera(
       40,
       initialWidth / initialHeight,
       0.1,
       50
     );
     camera.position.set(0, 1.15, 4.15);
-    camera.lookAt(0, 0.08, 0);
+    camera.lookAt(0, 0.06, 0);
 
-    // --- Lighting ---
-    const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x071124, 1.0);
+    // --- Warm espresso, orange, and subtle sky-blue lighting ---
+    const hemiLight = new HemisphereLight(0xfff1e6, 0x231914, 1.15);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.65);
+    const keyLight = new DirectionalLight(0xfff5eb, 1.7);
     keyLight.position.set(3.2, 4.8, 4.0);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
-    rimLight.position.set(-3.5, 2.2, -3.5);
-    scene.add(rimLight);
+    const skyRimLight = new DirectionalLight(0x38bdf8, 0.75);
+    skyRimLight.position.set(-3.5, 2.2, -3.5);
+    scene.add(skyRimLight);
 
-    // Soft cyan point light highlighting the metallic drone frame
-    const cyanPointLight = new THREE.PointLight(0x22d3ee, 2.4, 9);
-    cyanPointLight.position.set(0.9, 0.85, 1.7);
-    scene.add(cyanPointLight);
+    // Soft orange point light highlighting the warm metallic drone body
+    const orangePointLight = new PointLight(0xff8c42, 2.6, 10);
+    orangePointLight.position.set(1.1, 0.9, 1.9);
+    scene.add(orangePointLight);
 
-    // --- Faint cyan grid floor ---
-    const gridFloor = new THREE.GridHelper(11, 22, 0x22d3ee, 0x0e7490);
-    gridFloor.position.y = -0.88;
-    const gridMaterials = Array.isArray(gridFloor.material)
-      ? gridFloor.material
-      : [gridFloor.material];
-    gridMaterials.forEach((mat) => {
-      mat.transparent = true;
-      mat.opacity = 0.2;
-    });
-    scene.add(gridFloor);
+    // Subtle sky-blue fill point light on the opposite side
+    const skyPointLight = new PointLight(0x38bdf8, 1.1, 8);
+    skyPointLight.position.set(-1.3, 0.5, 1.4);
+    scene.add(skyPointLight);
 
-    // --- Floating cyan particles ---
-    const particleCount = 64;
+    // --- Subtle warm floating dust motes ---
+    const particleCount = 42;
     const particlePositions = new Float32Array(particleCount * 3);
     const particleBaseY = new Float32Array(particleCount);
     const particleSpeeds = new Float32Array(particleCount);
 
     for (let i = 0; i < particleCount; i++) {
       const i3 = i * 3;
-      particlePositions[i3] = (Math.random() - 0.5) * 6.2;
-      const baseY = -0.5 + Math.random() * 2.6;
+      particlePositions[i3] = (Math.random() - 0.5) * 5.8;
+      const baseY = -0.5 + Math.random() * 2.4;
       particlePositions[i3 + 1] = baseY;
-      particlePositions[i3 + 2] = (Math.random() - 0.5) * 4.5 - 0.4;
+      particlePositions[i3 + 2] = (Math.random() - 0.5) * 4.0 - 0.3;
       particleBaseY[i] = baseY;
-      particleSpeeds[i] = 0.4 + Math.random() * 0.8;
+      particleSpeeds[i] = 0.4 + Math.random() * 0.7;
     }
 
-    const particleGeometry = new THREE.BufferGeometry();
+    const particleGeometry = new BufferGeometry();
     particleGeometry.setAttribute(
       "position",
-      new THREE.BufferAttribute(particlePositions, 3)
+      new BufferAttribute(particlePositions, 3)
     );
-    const particleMaterial = new THREE.PointsMaterial({
-      color: 0x67e8f9,
-      size: 0.04,
+    const particleMaterial = new PointsMaterial({
+      color: 0xffb380,
+      size: 0.036,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.55,
       sizeAttenuation: true,
     });
-    const particles = new THREE.Points(particleGeometry, particleMaterial);
+    const particles = new Points(particleGeometry, particleMaterial);
     scene.add(particles);
 
-    // --- Quadcopter drone inside a parallax group ---
-    const parallaxGroup = new THREE.Group();
+    // --- Quadcopter drone inside a pointer-parallax group ---
+    const parallaxGroup = new Group();
     scene.add(parallaxGroup);
 
-    const { group: droneGroup, propellers } = createDrone(THREE);
-    droneGroup.position.y = 0.18;
-    // Slight initial angle so front camera, green LEDs, and arms read clearly
-    droneGroup.rotation.set(0.14, 0.42, 0);
+    const { group: droneGroup, propellers } = createDrone(DRONE_THREE);
+    droneGroup.position.y = 0.14;
+    // Slight tilt so the camera sphere, green/red LEDs, and spinning props read clearly
+    droneGroup.rotation.set(0.16, 0.44, 0);
     parallaxGroup.add(droneGroup);
 
     // --- Animation state ---
@@ -207,7 +232,6 @@ export default function DroneScene() {
     let elapsed = 0;
     let lastTimestamp = performance.now();
 
-    // Pointer target and smoothed values for gentle parallax
     const pointerTarget = { x: 0, y: 0 };
     const pointerCurrent = { x: 0, y: 0 };
 
@@ -233,11 +257,11 @@ export default function DroneScene() {
       lastTimestamp = now;
       elapsed += delta;
 
-      // Hover bobbing and slow rotation
-      droneGroup.position.y = 0.18 + Math.sin(elapsed * 1.7) * 0.085;
-      droneGroup.rotation.y = 0.42 + elapsed * 0.25;
-      droneGroup.rotation.x = 0.14 + Math.sin(elapsed * 1.1) * 0.035;
-      droneGroup.rotation.z = Math.cos(elapsed * 0.9) * 0.035;
+      // Gentle hover bobbing and slow rotation
+      droneGroup.position.y = 0.14 + Math.sin(elapsed * 1.7) * 0.08;
+      droneGroup.rotation.y = 0.44 + elapsed * 0.24;
+      droneGroup.rotation.x = 0.16 + Math.sin(elapsed * 1.1) * 0.03;
+      droneGroup.rotation.z = Math.cos(elapsed * 0.9) * 0.03;
 
       // Spin propellers in alternating CW / CCW directions
       for (let i = 0; i < propellers.length; i++) {
@@ -245,12 +269,12 @@ export default function DroneScene() {
         prop.mesh.rotation.y += prop.direction * delta * 26;
       }
 
-      // Gently float particles up and down
+      // Softly float ambient particles
       const posAttr = particleGeometry.getAttribute("position");
       for (let i = 0; i < particleCount; i++) {
         posAttr.setY(
           i,
-          particleBaseY[i] + Math.sin(elapsed * particleSpeeds[i] + i) * 0.12
+          particleBaseY[i] + Math.sin(elapsed * particleSpeeds[i] + i) * 0.1
         );
       }
       posAttr.needsUpdate = true;
@@ -269,7 +293,7 @@ export default function DroneScene() {
     function syncAnimationState() {
       if (prefersReducedMotion) {
         stopAnimation();
-        // Draw one crisp still frame without spinning
+        // Draw one crisp still frame when reduced motion is preferred
         renderFrame();
         return;
       }
@@ -335,10 +359,10 @@ export default function DroneScene() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
     motionQuery.addEventListener("change", handleMotionChange);
 
-    // Start animation or draw a single still frame if reduced motion is enabled
+    // Start animation or draw a still frame immediately
     syncAnimationState();
 
-    // --- Clean up GPU resources and listeners on unmount ---
+    // --- Full GPU resource & listener disposal on unmount ---
     return () => {
       stopAnimation();
       resizeObserver.disconnect();
@@ -380,7 +404,7 @@ export default function DroneScene() {
       ref={containerRef}
       aria-label="Interactive 3D model of a SkyGuard AI quadcopter drone"
       role="img"
-      className="relative h-full w-full overflow-hidden rounded-2xl border border-cyan-500/20 bg-[#08152d]/80 shadow-[0_0_50px_rgba(34,211,238,0.12)]"
+      className="relative h-full w-full overflow-hidden rounded-2xl border border-white/15 bg-[#1B120E]/70 shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
     />
   );
 }

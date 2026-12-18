@@ -8,6 +8,14 @@ import DroneScanOverlay, {
   getPilotInitials,
   useDroneScanAuth,
 } from "@/components/DroneScanOverlay";
+import Warmup from "@/components/Warmup";
+import {
+  Button,
+  Card,
+  DroneLogoIcon,
+  inputClassName,
+  labelClassName,
+} from "@/components/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -63,80 +71,99 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-1 flex-col items-center justify-center bg-[#071124] px-4 py-8 text-slate-100 font-sans">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0d1b36] p-6 shadow-2xl sm:p-8">
-        <div className="mb-6 text-center">
-          <Link href="/" className="inline-block text-2xl font-bold tracking-tight text-white">
-            SkyGuard <span className="text-cyan-400">AI</span>
+    <main className="flex min-h-screen flex-1 flex-col items-center justify-center bg-background px-4 py-8 font-sans text-text">
+      <Warmup />
+      <Card className="w-full max-w-md overflow-hidden shadow-[0_20px_50px_rgba(31,26,23,0.08)]">
+        {/* Orange gradient header strip with drone icon */}
+        <div className="bg-gradient-to-r from-[#FF6B1A] via-[#FF8C42] to-[#E0560A] px-6 py-5 text-center text-white">
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center gap-2.5 text-xl font-extrabold tracking-tight text-white"
+          >
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/20 backdrop-blur-xs">
+              <DroneLogoIcon className="h-5 w-5 text-white" />
+            </span>
+            <span>SkyGuard AI</span>
           </Link>
-          <div className="mx-auto mt-2 h-1 w-12 rounded-full bg-cyan-400" />
-          <h1 className="mt-4 text-xl font-semibold text-white">Welcome back</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Sign in to access your flight dashboard
-          </p>
         </div>
 
-        {/* Display authentication errors clearly */}
-        {error && (
-          <div
-            role="alert"
-            className="mb-5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-300">
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="pilot@skyguard.ai"
-              className="w-full rounded-xl border border-slate-700 bg-[#071124] px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-            />
+        <div className="p-6 sm:p-8">
+          <div className="mb-6 text-center">
+            <h1 className="text-2xl font-extrabold tracking-tight text-text">
+              Welcome back
+            </h1>
+            <p className="mt-1 text-sm text-muted">
+              Sign in to access your flight dashboard
+            </p>
           </div>
 
-          <div>
-            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-300">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className="w-full rounded-xl border border-slate-700 bg-[#071124] px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-            />
-          </div>
+          {/* Display authentication errors clearly */}
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-[#B42318]"
+            >
+              {error}
+            </div>
+          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-2 w-full rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-          >
-            {loading ? "Logging in..." : "Login"}
-          </button>
-        </form>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="email" className={labelClassName}>
+                Email
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="pilot@skyguard.ai"
+                className={inputClassName}
+              />
+            </div>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-medium text-cyan-400 hover:text-cyan-300">
-            Sign up
-          </Link>
-        </p>
-      </div>
+            <div>
+              <label htmlFor="password" className={labelClassName}>
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className={inputClassName}
+              />
+            </div>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              disabled={loading}
+              className="mt-2 w-full"
+            >
+              {loading ? "Logging in..." : "Login"}
+            </Button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-muted">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/register"
+              className="font-semibold text-primary hover:text-primary-dark"
+            >
+              Sign up
+            </Link>
+          </p>
+        </div>
+      </Card>
 
       {showScan && (
         <DroneScanOverlay

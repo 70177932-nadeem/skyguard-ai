@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import HistoryManager from "@/components/HistoryManager";
 import Navbar from "@/components/Navbar";
+import { Card } from "@/components/ui";
 
 // Reads cookies() inside a Suspense boundary as required by Next.js 16 Cache Components.
 async function HistoryContent() {
@@ -24,13 +25,14 @@ async function HistoryContent() {
 
 export default function HistoryPage() {
   return (
-    <main className="flex min-h-screen flex-1 flex-col bg-[#071124] font-sans text-slate-100">
+    <main className="flex min-h-screen flex-1 flex-col bg-background font-sans text-text">
       <Suspense
         fallback={
-          <div className="mx-auto mt-10 w-full max-w-xl px-4">
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-6 text-center text-sm text-slate-400 shadow-2xl">
+          <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:py-8">
+            <Card className="p-6 text-center text-sm text-muted sm:p-8">
+              <div className="mx-auto mb-3 h-3 w-44 animate-pulse rounded bg-border motion-reduce:animate-none" />
               Loading prediction history...
-            </div>
+            </Card>
           </div>
         }
       >

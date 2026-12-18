@@ -1,9 +1,74 @@
-// Client component for the user dashboard: welcome actions, stat cards, SVG trend chart, and class bar chart.
+// Client component for the user dashboard: welcome actions, 3D MiniDrone & latest status,
+// count-up stat cards, SVG average gauge, blue trend line chart, and semantic class bars.
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import ScoreRing, { useCountUp } from "@/components/ScoreRing";
+import {
+  Badge,
+  Button,
+  Card,
+  getClassBarColor,
+  getRiskBadgeVariant,
+} from "@/components/ui";
+
+// Lazy-load the 3D MiniDrone only in the browser so SSR stays fast.
+const MiniDrone = dynamic(() => import("@/components/MiniDrone"), {
+  ssr: false,
+  loading: () => (
+    <div
+      aria-busy="true"
+      aria-label="Loading 3D drone status preview"
+      className="flex h-[200px] w-full items-center justify-center rounded-2xl border border-border bg-gradient-to-b from-[#231914] to-[#17110E]"
+    >
+      <div className="h-8 w-8 rounded-full border border-glow-orange/40 bg-glow-orange/15 animate-pulse motion-reduce:animate-none" />
+    </div>
+  ),
+});
+
+// Shared hover lift for stat cards using transform-only transitions.
+const STAT_CARD_CLASS =
+  "p-5 transition-[transform,opacity] duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+
+// Derives a fallback risk level from a 0-100 health score when only the score is available.
+function inferRiskFromScore(score) {
+  if (score === null || score === undefined || !Number.isFinite(Number(score))) {
+    return null;
+  }
+  const num = Number(score);
+  if (num >= 75) return "Low";
+  if (num >= 40) return "Medium";
+  return "High";
+}
+
+// Picks semantic dot and icon badge classes from the latest health score.
+function getScoreBadgeTokens(score) {
+  if (score === null || score === undefined || !Number.isFinite(Number(score))) {
+    return {
+      iconBadge: "bg-background text-muted border border-border",
+      dot: "bg-muted/60",
+    };
+  }
+  const num = Number(score);
+  if (num >= 75) {
+    return {
+      iconBadge: "bg-success/12 text-success border border-success/25",
+      dot: "bg-success",
+    };
+  }
+  if (num >= 40) {
+    return {
+      iconBadge: "bg-warning/15 text-warning border border-warning/30",
+      dot: "bg-warning",
+    };
+  }
+  return {
+    iconBadge: "bg-danger/12 text-danger border border-danger/25",
+    dot: "bg-danger",
+  };
+}
 
 // Formats an ISO date string into a compact date/time label for chart axes and tooltips.
 function formatShortDate(isoString, includeTime = false) {
@@ -23,22 +88,7 @@ function formatShortDate(isoString, includeTime = false) {
   }).format(date);
 }
 
-// Picks a consistent bar color based on the prediction class name.
-function getClassBarColor(label) {
-  const lower = String(label || "").toLowerCase();
-  if (lower.includes("healthy") || lower.includes("normal")) {
-    return "bg-emerald-400";
-  }
-  if (lower.includes("battery")) {
-    return "bg-amber-400";
-  }
-  if (lower.includes("motor") || lower.includes("fault")) {
-    return "bg-rose-400";
-  }
-  return "bg-cyan-400";
-}
-
-// Renders a plain responsive SVG line chart of the last 20 health scores (0-100).
+// Renders a responsive SVG line chart of the last 20 health scores (0-100) in primary blue.
 function HealthTrendSvg({ points }) {
   const width = 520;
   const height = 220;
@@ -83,8 +133,8 @@ function HealthTrendSvg({ points }) {
     >
       <defs>
         <linearGradient id="healthAreaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.02" />
+          <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.3" />
+          <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.02" />
         </linearGradient>
       </defs>
 
@@ -98,7 +148,7 @@ function HealthTrendSvg({ points }) {
               y1={y}
               x2={width - padRight}
               y2={y}
-              stroke="#1e293b"
+              stroke="var(--border)"
               strokeDasharray="4 4"
               strokeWidth="1"
             />
@@ -106,7 +156,7 @@ function HealthTrendSvg({ points }) {
               x={padLeft - 8}
               y={y + 4}
               textAnchor="end"
-              fill="#94a3b8"
+              fill="var(--muted)"
               fontSize="11"
             >
               {tick}
@@ -115,14 +165,14 @@ function HealthTrendSvg({ points }) {
         );
       })}
 
-      {/* Shaded area under the trend line */}
+      {/* Shaded sky-blue area under the trend line */}
       {areaPoints && <polygon points={areaPoints} fill="url(#healthAreaGrad)" />}
 
-      {/* Trend line connecting the points */}
+      {/* Primary blue trend line connecting the points */}
       {coords.length > 1 && (
         <polyline
           fill="none"
-          stroke="#22d3ee"
+          stroke="#0EA5E9"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -137,8 +187,8 @@ function HealthTrendSvg({ points }) {
           cx={pt.x}
           cy={pt.y}
           r={coords.length === 1 ? 5 : 4}
-          fill="#071124"
-          stroke="#22d3ee"
+          fill="var(--surface)"
+          stroke="#0EA5E9"
           strokeWidth="2.5"
         >
           <title>
@@ -152,7 +202,7 @@ function HealthTrendSvg({ points }) {
         x={padLeft}
         y={height - 8}
         textAnchor="start"
-        fill="#94a3b8"
+        fill="var(--muted)"
         fontSize="11"
       >
         {firstLabel}
@@ -162,7 +212,7 @@ function HealthTrendSvg({ points }) {
           x={width - padRight}
           y={height - 8}
           textAnchor="end"
-          fill="#94a3b8"
+          fill="var(--muted)"
           fontSize="11"
         >
           {lastLabel}
@@ -176,6 +226,7 @@ export default function DashboardOverview({ userName, userEmail }) {
   const router = useRouter();
 
   const [stats, setStats] = useState(null);
+  const [latestPrediction, setLatestPrediction] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -203,6 +254,24 @@ export default function DashboardOverview({ userName, userEmail }) {
         }
 
         setStats(data);
+
+        // Fetch the most recent prediction item to show its class name and risk badge.
+        if ((data.totalPredictions || 0) > 0) {
+          try {
+            const latestRes = await fetch("/api/predictions?page=1&limit=1", {
+              cache: "no-store",
+            });
+            if (latestRes.ok && active) {
+              const latestData = await latestRes.json().catch(() => ({}));
+              const firstItem = Array.isArray(latestData.items)
+                ? latestData.items[0]
+                : null;
+              setLatestPrediction(firstItem || null);
+            }
+          } catch {
+            // Keep dashboard usable even if the optional latest item lookup fails.
+          }
+        }
       } catch {
         if (active) {
           setError("Network error while loading dashboard stats.");
@@ -228,112 +297,264 @@ export default function DashboardOverview({ userName, userEmail }) {
   const healthPoints = stats?.recentHealthScores || [];
   const hasPredictions = (stats?.totalPredictions || 0) > 0;
 
+  const latestScore =
+    stats?.lastHealthScore !== null && stats?.lastHealthScore !== undefined
+      ? stats.lastHealthScore
+      : null;
+
+  const latestRiskLevel =
+    latestPrediction?.riskLevel || inferRiskFromScore(latestScore);
+
+  const latestClassName = hasPredictions
+    ? latestPrediction?.prediction ||
+      (latestScore !== null && latestScore >= 75
+        ? "Healthy"
+        : "Check Required")
+    : "No data yet";
+
+  const lastScoreTokens = getScoreBadgeTokens(latestScore);
+
+  // Count-up numbers for the stat cards (skipped automatically for reduced motion).
+  const animatedDrones = useCountUp(loading ? null : (stats?.totalDrones ?? 0), 700);
+  const animatedPredictions = useCountUp(
+    loading ? null : (stats?.totalPredictions ?? 0),
+    700
+  );
+  const animatedLastScore = useCountUp(loading ? null : latestScore, 700);
+
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:py-10">
       {/* Welcome card with quick navigation buttons */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+      <Card className="p-5 sm:p-8">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
           SkyGuard AI Dashboard
         </p>
-        <h1 className="mt-2 break-words text-2xl font-bold text-white sm:text-3xl">
+        <h1 className="mt-2 break-words text-2xl font-extrabold tracking-tight text-text sm:text-3xl">
           Welcome, {userName}
         </h1>
-        <p className="mt-1 truncate text-sm text-slate-400">{userEmail}</p>
+        <p className="mt-1 truncate text-sm text-muted">{userEmail}</p>
 
-        <div className="mt-6 flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#071124] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-300">
+        <div className="mt-6 flex flex-col gap-3 rounded-xl border border-border bg-background/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted">
             Monitor drone health trends, run AI diagnostics, and review past
             flights.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:shrink-0">
-            <Link
-              href="/predict"
-              className="inline-flex w-full items-center justify-center rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 sm:w-auto"
-            >
+            <Button href="/predict" variant="primary" size="md" className="w-full sm:w-auto">
               New Prediction
-            </Link>
-            <Link
-              href="/history"
-              className="inline-flex w-full items-center justify-center rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-4 py-2.5 text-sm font-semibold text-cyan-300 transition hover:bg-cyan-400/20 sm:w-auto"
-            >
+            </Button>
+            <Button href="/history" variant="orangeOutline" size="md" className="w-full sm:w-auto">
               History
-            </Link>
-            <Link
-              href="/drones"
-              className="inline-flex w-full items-center justify-center rounded-xl border border-slate-700 bg-[#0d1b36] px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-cyan-400/50 hover:text-white sm:w-auto"
-            >
+            </Button>
+            <Button href="/drones" variant="secondary" size="md" className="w-full sm:w-auto">
               My Drones
-            </Link>
+            </Button>
           </div>
         </div>
-      </section>
+      </Card>
 
       {/* Error banner */}
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-[#B42318]"
         >
           {error}
         </div>
       )}
+
+      {/* 3D MiniDrone next to the Latest status card */}
+      <section aria-label="Latest drone status">
+        {loading ? (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <Card className="h-[200px] animate-pulse bg-surface p-5 motion-reduce:animate-none lg:col-span-5">
+              <div className="h-full w-full rounded-xl bg-border/60" />
+            </Card>
+            <Card className="flex min-h-[200px] flex-col justify-between p-5 sm:p-6 lg:col-span-7">
+              <div className="space-y-3">
+                <div className="h-3 w-28 animate-pulse rounded bg-border motion-reduce:animate-none" />
+                <div className="h-7 w-44 animate-pulse rounded bg-border motion-reduce:animate-none" />
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="h-10 w-24 animate-pulse rounded bg-border motion-reduce:animate-none" />
+                <div className="h-6 w-20 animate-pulse rounded-full bg-border motion-reduce:animate-none" />
+              </div>
+            </Card>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
+            <div className="min-w-0 lg:col-span-5">
+              <MiniDrone score={hasPredictions ? latestScore : null} />
+            </div>
+
+            <Card className="flex min-w-0 flex-col justify-between p-5 sm:p-6 lg:col-span-7">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                    Latest status
+                  </p>
+                  <h2 className="mt-1.5 break-words text-2xl font-extrabold tracking-tight text-text">
+                    {latestClassName}
+                  </h2>
+                </div>
+
+                {latestRiskLevel ? (
+                  <Badge variant={getRiskBadgeVariant(latestRiskLevel)}>
+                    {latestRiskLevel} Risk
+                  </Badge>
+                ) : (
+                  <Badge variant="neutral">No data</Badge>
+                )}
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/70 px-4 py-3.5">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                    Health Score
+                  </p>
+                  <div className="mt-0.5 flex items-baseline gap-1.5">
+                    <span className="text-3xl font-extrabold tracking-tight text-text">
+                      {latestScore !== null ? latestScore : "—"}
+                    </span>
+                    <span className="text-xs font-semibold text-muted">
+                      / 100
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-right text-xs text-muted">
+                  {latestPrediction?.droneName && (
+                    <p className="font-semibold text-text">
+                      {latestPrediction.droneName}
+                    </p>
+                  )}
+                  <p>
+                    {latestPrediction?.createdAt
+                      ? formatShortDate(latestPrediction.createdAt, true)
+                      : hasPredictions
+                        ? "Most recent check"
+                        : "Run a prediction to update status"}
+                  </p>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+      </section>
 
       {/* Stat cards */}
       <section aria-label="Account statistics">
         {loading ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((card) => (
-              <div
-                key={card}
-                className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-xl"
-              >
-                <div className="h-3 w-24 animate-pulse rounded bg-slate-800" />
-                <div className="mt-3 h-8 w-16 animate-pulse rounded bg-slate-800" />
-              </div>
+              <Card key={card} className="p-5">
+                <div className="h-3 w-24 animate-pulse rounded bg-border motion-reduce:animate-none" />
+                <div className="mt-3 h-8 w-16 animate-pulse rounded bg-border motion-reduce:animate-none" />
+              </Card>
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                Total Drones
+            {/* 1. Total Drones */}
+            <Card className={STAT_CARD_CLASS}>
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                  Total Drones
+                </p>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-success/25 bg-success/10 text-success"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+                    <path
+                      d="M6 6L18 18M18 6L6 18"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="6" cy="6" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+                    <circle cx="18" cy="6" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+                    <circle cx="6" cy="18" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+                    <circle cx="18" cy="18" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-2 text-3xl font-extrabold text-text">
+                {animatedDrones ?? 0}
               </p>
-              <p className="mt-2 text-3xl font-bold text-white">
-                {stats?.totalDrones ?? 0}
-              </p>
-            </div>
+            </Card>
 
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                Total Predictions
+            {/* 2. Total Predictions */}
+            <Card className={STAT_CARD_CLASS}>
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                  Total Predictions
+                </p>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+                    <path
+                      d="M4 16L9 11L13 14.5L20 7"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M16 7H20V11"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-2 text-3xl font-extrabold text-text">
+                {animatedPredictions ?? 0}
               </p>
-              <p className="mt-2 text-3xl font-bold text-cyan-400">
-                {stats?.totalPredictions ?? 0}
-              </p>
-            </div>
+            </Card>
 
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                Avg Health Score
-              </p>
-              <p className="mt-2 text-3xl font-bold text-cyan-400">
-                {hasPredictions ? stats.averageHealthScore : "—"}
-              </p>
-              <p className="mt-1 text-xs text-slate-400">Out of 100</p>
-            </div>
+            {/* 3. Avg Health Score with animated circular SVG gauge */}
+            <Card className={STAT_CARD_CLASS}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                    Avg Health Score
+                  </p>
+                  <p className="mt-2 text-xs text-muted">Out of 100</p>
+                </div>
+                <ScoreRing
+                  score={hasPredictions ? stats.averageHealthScore : null}
+                  size={74}
+                  strokeWidth={7}
+                  showOutOf={false}
+                  compact
+                  ariaLabel="Average health score gauge"
+                />
+              </div>
+            </Card>
 
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                Last Health Score
+            {/* 4. Last Health Score */}
+            <Card className={STAT_CARD_CLASS}>
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                  Last Health Score
+                </p>
+                <span
+                  aria-hidden="true"
+                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${lastScoreTokens.iconBadge}`}
+                >
+                  <span className={`h-2.5 w-2.5 rounded-full ${lastScoreTokens.dot}`} />
+                </span>
+              </div>
+              <p className="mt-2 text-3xl font-extrabold text-text">
+                {latestScore !== null ? (animatedLastScore ?? latestScore) : "—"}
               </p>
-              <p className="mt-2 text-3xl font-bold text-white">
-                {stats?.lastHealthScore !== null &&
-                stats?.lastHealthScore !== undefined
-                  ? stats.lastHealthScore
-                  : "—"}
-              </p>
-              <p className="mt-1 text-xs text-slate-400">Most recent check</p>
-            </div>
+              <p className="mt-1 text-xs text-muted">Most recent check</p>
+            </Card>
           </div>
         )}
       </section>
@@ -341,43 +562,52 @@ export default function DashboardOverview({ userName, userEmail }) {
       {/* Charts or empty state */}
       {loading ? (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="h-64 animate-pulse rounded-2xl border border-slate-800 bg-[#0d1b36] p-6" />
-          <div className="h-64 animate-pulse rounded-2xl border border-slate-800 bg-[#0d1b36] p-6" />
+          <Card className="p-5 sm:p-6">
+            <div className="h-3 w-24 animate-pulse rounded bg-border motion-reduce:animate-none" />
+            <div className="mt-2 h-5 w-44 animate-pulse rounded bg-border motion-reduce:animate-none" />
+            <div className="mt-4 h-44 animate-pulse rounded-xl bg-border/60 motion-reduce:animate-none" />
+          </Card>
+          <Card className="p-5 sm:p-6">
+            <div className="h-3 w-28 animate-pulse rounded bg-border motion-reduce:animate-none" />
+            <div className="mt-2 h-5 w-44 animate-pulse rounded bg-border motion-reduce:animate-none" />
+            <div className="mt-5 space-y-3">
+              <div className="h-7 animate-pulse rounded-full bg-border/60 motion-reduce:animate-none" />
+              <div className="h-7 animate-pulse rounded-full bg-border/60 motion-reduce:animate-none" />
+              <div className="h-7 animate-pulse rounded-full bg-border/60 motion-reduce:animate-none" />
+            </div>
+          </Card>
         </section>
       ) : !hasPredictions ? (
-        <section className="rounded-2xl border border-dashed border-slate-700 bg-[#0d1b36] p-8 text-center shadow-2xl">
-          <p className="text-sm font-medium text-slate-300">
+        <Card className="border-dashed p-8 text-center">
+          <p className="text-sm font-medium text-muted">
             No data yet. Make your first prediction.
           </p>
-          <Link
-            href="/predict"
-            className="mt-4 inline-flex items-center justify-center rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
-          >
+          <Button href="/predict" variant="primary" size="md" className="mt-4">
             New Prediction
-          </Link>
-        </section>
+          </Button>
+        </Card>
       ) : (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* Plain SVG line chart of the last 20 health scores */}
-          <div className="min-w-0 rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+          {/* Primary blue SVG line chart of the last 20 health scores */}
+          <Card className="min-w-0 p-5 sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
               Health Trend
             </p>
-            <h2 className="mt-1 text-lg font-semibold text-white">
+            <h2 className="mt-1 text-lg font-bold text-text">
               Last {healthPoints.length} Health{" "}
               {healthPoints.length === 1 ? "Score" : "Scores"}
             </h2>
-            <div className="mt-4 rounded-xl border border-slate-800 bg-[#071124] p-3">
+            <div className="mt-4 rounded-xl border border-border bg-background/70 p-3">
               <HealthTrendSvg points={healthPoints} />
             </div>
-          </div>
+          </Card>
 
-          {/* CSS horizontal bar chart of prediction count per class */}
-          <div className="min-w-0 rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+          {/* CSS horizontal bar chart of prediction count per class (green, amber, red) */}
+          <Card className="min-w-0 p-5 sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
               Fault Breakdown
             </p>
-            <h2 className="mt-1 text-lg font-semibold text-white">
+            <h2 className="mt-1 text-lg font-bold text-text">
               Predictions by Class
             </h2>
             <div className="mt-5 space-y-3.5">
@@ -389,14 +619,14 @@ export default function DashboardOverview({ userName, userEmail }) {
                 return (
                   <div key={item.label} className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-sm">
-                      <span className="truncate font-medium text-slate-200">
+                      <span className="truncate font-semibold text-text">
                         {item.label}
                       </span>
-                      <span className="shrink-0 font-mono text-xs font-semibold text-cyan-300">
+                      <span className="shrink-0 font-mono text-xs font-bold text-primary-dark">
                         {item.count}
                       </span>
                     </div>
-                    <div className="h-3 w-full overflow-hidden rounded-full bg-[#071124]">
+                    <div className="h-3 w-full overflow-hidden rounded-full border border-border/60 bg-background">
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${getClassBarColor(
                           item.label
@@ -409,7 +639,7 @@ export default function DashboardOverview({ userName, userEmail }) {
                 );
               })}
             </div>
-          </div>
+          </Card>
         </section>
       )}
     </div>

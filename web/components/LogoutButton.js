@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getButtonClasses } from "@/components/ui";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -24,7 +25,12 @@ export default function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={loading}
-      className="w-full sm:w-auto rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-5 py-2.5 text-sm font-semibold text-cyan-300 transition hover:bg-cyan-400/20 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+      className={getButtonClasses({
+        variant: "secondary",
+        size: "sm",
+        className:
+          "w-full sm:w-auto px-4 py-2 text-xs sm:text-sm hover:border-primary/40 hover:bg-primary/5 hover:text-primary-dark",
+      })}
     >
       {loading ? "Logging out..." : "Logout"}
     </button>

@@ -1,26 +1,74 @@
 @import "tailwindcss";
 
+/* Design tokens for the warm cream & orange SkyGuard AI theme */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #FFF9F2;
+  --surface: #FFFFFF;
+  --text: #1F1A17;
+  --muted: #786E65;
+  --border: #EFE5D8;
+  --primary: #FF6B1A;
+  --primary-dark: #E0560A;
+  --accent: #38BDF8;
+  --glow-orange: #FF8C42;
+  --success: #12B76A;
+  --warning: #F59E0B;
+  --danger: #EF4444;
 }
 
+/* Expose tokens to Tailwind v4 utility classes (e.g. bg-background, text-primary) */
 @theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-accent: var(--accent);
+  --color-glow-orange: var(--glow-orange);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+/* Smooth CSS-only marquee for the technology strip (uses transform only) */
+@keyframes skyguard-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.tech-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: skyguard-marquee 26s linear infinite;
+}
+
+.tech-marquee-viewport:hover .tech-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Respect reduced motion preferences across CSS animations */
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee-track {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tech-marquee-duplicate {
+    display: none;
+  }
 }

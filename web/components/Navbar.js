@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
+import { DroneLogoIcon, getButtonClasses } from "@/components/ui";
 
 export default function Navbar({ userName, userRole = "user" }) {
   const pathname = usePathname();
@@ -19,22 +20,31 @@ export default function Navbar({ userName, userRole = "user" }) {
   ];
 
   return (
-    <header className="w-full border-b border-slate-800 bg-[#0d1b36]/95 backdrop-blur">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-surface/95 backdrop-blur-md shadow-[0_6px_24px_rgba(31,26,23,0.06)]">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-        {/* Brand title and signed-in user's name on mobile */}
-        <div className="flex items-center justify-between gap-3 min-w-0">
-          <span className="text-lg font-bold tracking-tight text-white shrink-0">
-            SkyGuard <span className="text-cyan-400">AI</span>
-          </span>
+        {/* Brand logo with orange drone icon and signed-in user's name on mobile */}
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <Link
+            href="/dashboard"
+            className="flex shrink-0 items-center gap-2 text-lg font-extrabold tracking-tight text-text"
+          >
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <DroneLogoIcon className="h-5 w-5" />
+            </span>
+            <span>
+              SkyGuard <span className="text-primary">AI</span>
+            </span>
+          </Link>
+
           <span
             title={userName}
-            className="truncate rounded-full border border-slate-700 bg-[#071124] px-3 py-1 text-xs font-medium text-slate-300 sm:hidden"
+            className="truncate rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-muted sm:hidden"
           >
             {userName}
           </span>
         </div>
 
-        {/* Navigation links, user name (desktop), and logout button */}
+        {/* Navigation pill links, user name (desktop), and logout pill button */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
           <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-2">
             {navLinks.map((link) => {
@@ -43,11 +53,12 @@ export default function Navbar({ userName, userRole = "user" }) {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={
-                    isActive
-                      ? "rounded-xl bg-cyan-400 px-3.5 py-2 text-sm font-semibold text-slate-950 transition"
-                      : "rounded-xl border border-slate-700 bg-[#071124] px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:border-cyan-400/50 hover:text-white"
-                  }
+                  aria-current={isActive ? "page" : undefined}
+                  className={getButtonClasses({
+                    variant: isActive ? "primary" : "outline",
+                    size: "sm",
+                    className: "px-3.5 py-2 text-xs sm:text-sm",
+                  })}
                 >
                   {link.label}
                 </Link>
@@ -55,10 +66,10 @@ export default function Navbar({ userName, userRole = "user" }) {
             })}
           </nav>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5">
             <span
               title={userName}
-              className="hidden max-w-[180px] truncate rounded-full border border-slate-700 bg-[#071124] px-3 py-1.5 text-xs font-medium text-slate-300 sm:inline-block"
+              className="hidden max-w-[180px] truncate rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-muted sm:inline-block"
             >
               {userName}
             </span>

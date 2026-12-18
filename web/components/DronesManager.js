@@ -3,6 +3,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Badge,
+  Button,
+  Card,
+  DroneLogoIcon,
+  inputClassName,
+  labelClassName,
+} from "@/components/ui";
 
 export default function DronesManager() {
   const router = useRouter();
@@ -188,23 +196,23 @@ export default function DronesManager() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:py-8">
       {/* Page header */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+      <Card className="p-5 sm:p-6">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
           Fleet Management
         </p>
-        <h1 className="mt-1.5 text-2xl font-bold text-white sm:text-3xl">
+        <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-text sm:text-3xl">
           My Drones
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-muted">
           Add, update, and organize the drones in your SkyGuard AI fleet.
         </p>
-      </div>
+      </Card>
 
       {/* Feedback alerts */}
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-[#B42318]"
         >
           {error}
         </div>
@@ -213,7 +221,7 @@ export default function DronesManager() {
       {success && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+          className="rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-[#0B7A46]"
         >
           {success}
         </div>
@@ -221,139 +229,139 @@ export default function DronesManager() {
 
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         {/* Shared Add / Edit drone form */}
-        <section
-          ref={formRef}
-          className="min-w-0 rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6 lg:col-span-5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-white">
-              {editingId ? "Edit drone" : "Add drone"}
-            </h2>
-            {editingId && (
-              <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-0.5 text-xs font-medium text-cyan-300">
-                Editing
-              </span>
-            )}
-          </div>
-
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-            <div>
-              <label
-                htmlFor="drone-name"
-                className="mb-1.5 block text-sm font-medium text-slate-300"
-              >
-                Drone name <span className="text-cyan-400">*</span>
-              </label>
-              <input
-                id="drone-name"
-                name="name"
-                type="text"
-                required
-                minLength={2}
-                maxLength={60}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Falcon X1"
-                className="w-full rounded-xl border border-slate-700 bg-[#071124] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-              />
+        <section ref={formRef} className="min-w-0 lg:col-span-5">
+          <Card className="p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-text">
+                {editingId ? "Edit drone" : "Add drone"}
+              </h2>
+              {editingId && <Badge variant="orange">Editing</Badge>}
             </div>
 
-            <div>
-              <label
-                htmlFor="drone-model"
-                className="mb-1.5 block text-sm font-medium text-slate-300"
-              >
-                Model <span className="text-xs text-slate-400">(optional)</span>
-              </label>
-              <input
-                id="drone-model"
-                name="model"
-                type="text"
-                maxLength={60}
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                placeholder="e.g., DJI Matrice 350"
-                className="w-full rounded-xl border border-slate-700 bg-[#071124] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-              />
-            </div>
-
-            <div>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label
-                  htmlFor="drone-notes"
-                  className="block text-sm font-medium text-slate-300"
-                >
-                  Notes <span className="text-xs text-slate-400">(optional)</span>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="drone-name" className={labelClassName}>
+                  Drone name <span className="text-primary">*</span>
                 </label>
-                <span className="text-xs text-slate-400">
-                  {notes.length}/300
-                </span>
+                <input
+                  id="drone-name"
+                  name="name"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={60}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., Falcon X1"
+                  className={inputClassName}
+                />
               </div>
-              <textarea
-                id="drone-notes"
-                name="notes"
-                rows={3}
-                maxLength={300}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Battery health, propeller checks, or mission notes..."
-                className="w-full rounded-xl border border-slate-700 bg-[#071124] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-              />
-            </div>
 
-            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-              >
-                {submitting
-                  ? editingId
-                    ? "Saving..."
-                    : "Adding..."
-                  : editingId
-                    ? "Save changes"
-                    : "Add drone"}
-              </button>
+              <div>
+                <label htmlFor="drone-model" className={labelClassName}>
+                  Model <span className="text-xs font-normal text-muted">(optional)</span>
+                </label>
+                <input
+                  id="drone-model"
+                  name="model"
+                  type="text"
+                  maxLength={60}
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  placeholder="e.g., DJI Matrice 350"
+                  className={inputClassName}
+                />
+              </div>
 
-              {editingId && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetForm();
-                    setError("");
-                  }}
+              <div>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label htmlFor="drone-notes" className="block text-sm font-semibold text-text">
+                    Notes <span className="text-xs font-normal text-muted">(optional)</span>
+                  </label>
+                  <span className="text-xs text-muted">{notes.length}/300</span>
+                </div>
+                <textarea
+                  id="drone-notes"
+                  name="notes"
+                  rows={3}
+                  maxLength={300}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Battery health, propeller checks, or mission notes..."
+                  className={inputClassName}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
                   disabled={submitting}
-                  className="w-full rounded-xl border border-slate-700 bg-[#071124] px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer sm:w-auto"
+                  className="w-full"
                 >
-                  Cancel
-                </button>
-              )}
-            </div>
-          </form>
+                  {submitting
+                    ? editingId
+                      ? "Saving..."
+                      : "Adding..."
+                    : editingId
+                      ? "Save changes"
+                      : "Add drone"}
+                </Button>
+
+                {editingId && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    onClick={() => {
+                      resetForm();
+                      setError("");
+                    }}
+                    disabled={submitting}
+                    className="w-full sm:w-auto"
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </form>
+          </Card>
         </section>
 
         {/* Drone cards list */}
         <section className="min-w-0 space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between gap-2 px-1">
-            <h2 className="text-lg font-semibold text-white">Your Fleet</h2>
+            <h2 className="text-lg font-bold text-text">Your Fleet</h2>
             {!loadingList && (
-              <span className="text-xs font-medium text-slate-400">
+              <span className="text-xs font-semibold text-muted">
                 {drones.length} {drones.length === 1 ? "drone" : "drones"}
               </span>
             )}
           </div>
 
           {loadingList ? (
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-8 text-center text-sm text-slate-400 shadow-2xl">
-              Loading your drones...
+            <div className="space-y-4">
+              <p className="sr-only">Loading your drones...</p>
+              {[1, 2].map((skeleton) => (
+                <Card key={skeleton} className="p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 animate-pulse rounded-xl bg-border motion-reduce:animate-none" />
+                    <div className="space-y-2">
+                      <div className="h-4 w-36 animate-pulse rounded bg-border motion-reduce:animate-none" />
+                      <div className="h-3 w-24 animate-pulse rounded bg-border/70 motion-reduce:animate-none" />
+                    </div>
+                  </div>
+                  <div className="mt-4 h-8 w-32 animate-pulse rounded-full bg-border/60 motion-reduce:animate-none" />
+                </Card>
+              ))}
             </div>
           ) : drones.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-8 text-center shadow-2xl">
-              <p className="text-sm font-medium text-slate-300">
+            <Card className="border-dashed p-8 text-center">
+              <p className="text-sm font-medium text-muted">
                 No drones yet. Add your first drone.
               </p>
-            </div>
+            </Card>
           ) : (
             <div className="space-y-4">
               {drones.map((drone) => {
@@ -361,84 +369,92 @@ export default function DronesManager() {
                 const isDeleting = deletingId === drone.id;
 
                 return (
-                  <article
-                    key={drone.id}
-                    className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-xl"
-                  >
+                  <Card key={drone.id} className="p-5">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="break-words text-lg font-semibold text-white">
-                          {drone.name}
-                        </h3>
-                        <p className="mt-0.5 break-words text-sm text-cyan-300">
-                          {drone.model ? drone.model : "No model specified"}
-                        </p>
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary"
+                        >
+                          <DroneLogoIcon className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="break-words text-lg font-bold text-text">
+                            {drone.name}
+                          </h3>
+                          <p className="mt-0.5 break-words text-sm font-medium text-primary-dark">
+                            {drone.model ? drone.model : "No model specified"}
+                          </p>
+                        </div>
                       </div>
 
                       {drone.createdAt && (
-                        <span className="shrink-0 text-xs text-slate-400">
-                          Added{" "}
-                          {new Date(drone.createdAt).toLocaleDateString()}
+                        <span className="shrink-0 text-xs text-muted">
+                          Added {new Date(drone.createdAt).toLocaleDateString()}
                         </span>
                       )}
                     </div>
 
                     {drone.notes && (
-                      <p className="mt-3 whitespace-pre-wrap break-words rounded-xl border border-slate-800 bg-[#071124] px-3.5 py-2.5 text-sm text-slate-300">
+                      <p className="mt-3 whitespace-pre-wrap break-words rounded-xl border border-border bg-background/80 px-3.5 py-2.5 text-sm text-text/90">
                         {drone.notes}
                       </p>
                     )}
 
                     {/* Card actions or inline delete confirmation */}
-                    <div className="mt-4 border-t border-slate-800 pt-3.5">
+                    <div className="mt-4 border-t border-border pt-3.5">
                       {isConfirming ? (
-                        <div className="flex flex-col gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 sm:flex-row sm:items-center sm:justify-between">
-                          <span className="text-sm font-medium text-red-200">
+                        <div className="flex flex-col gap-2.5 rounded-xl border border-danger/30 bg-danger/8 p-3 sm:flex-row sm:items-center sm:justify-between">
+                          <span className="text-sm font-semibold text-[#B42318]">
                             Are you sure?
                           </span>
                           <div className="flex flex-wrap gap-2">
-                            <button
+                            <Button
                               type="button"
+                              variant="danger"
+                              size="xs"
                               onClick={() => handleDelete(drone.id)}
                               disabled={isDeleting}
-                              className="rounded-lg bg-red-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                             >
                               {isDeleting ? "Deleting..." : "Yes"}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
+                              variant="secondary"
+                              size="xs"
                               onClick={() => setConfirmDeleteId(null)}
                               disabled={isDeleting}
-                              className="rounded-lg border border-slate-600 bg-[#071124] px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                             >
                               Cancel
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       ) : (
                         <div className="flex flex-wrap gap-2">
-                          <button
+                          <Button
                             type="button"
+                            variant="orangeOutline"
+                            size="sm"
                             onClick={() => startEdit(drone)}
-                            className="rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-400/20 cursor-pointer"
                           >
                             Edit
-                          </button>
-                          <button
+                          </Button>
+                          <Button
                             type="button"
+                            variant="dangerOutline"
+                            size="sm"
                             onClick={() => {
                               setConfirmDeleteId(drone.id);
                               setError("");
                               setSuccess("");
                             }}
-                            className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/20 cursor-pointer"
                           >
                             Delete
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>
-                  </article>
+                  </Card>
                 );
               })}
             </div>

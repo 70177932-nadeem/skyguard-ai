@@ -1,104 +1,111 @@
 // Builds a stylized 3D quadcopter drone using only basic Three.js shapes.
-// Returns { group, propellers, leds } so any scene can animate or reuse the model.
+// Accepts the Three.js classes object (or full THREE namespace) and returns { group, propellers, leds }.
 
 export function createDrone(THREE) {
-  // Root group that holds the entire drone so it can move and rotate together.
+  // Root group holding the whole drone so we can float, tilt, and rotate it together.
   const group = new THREE.Group();
 
-  // Shared dark metallic and glowing materials used across the frame.
+  // Warm dark metallic materials paired with glowing orange and subtle sky-blue accents.
   const bodyMaterial = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    metalness: 0.78,
-    roughness: 0.32,
+    color: 0x261e1a,
+    metalness: 0.72,
+    roughness: 0.34,
   });
 
   const topPlateMaterial = new THREE.MeshStandardMaterial({
-    color: 0x0f172a,
-    metalness: 0.85,
-    roughness: 0.25,
+    color: 0x17110e,
+    metalness: 0.82,
+    roughness: 0.28,
   });
 
   const armMaterial = new THREE.MeshStandardMaterial({
-    color: 0x334155,
-    metalness: 0.75,
-    roughness: 0.35,
+    color: 0x3f332c,
+    metalness: 0.7,
+    roughness: 0.36,
   });
 
   const motorMaterial = new THREE.MeshStandardMaterial({
-    color: 0x475569,
-    metalness: 0.85,
+    color: 0x574840,
+    metalness: 0.82,
     roughness: 0.28,
   });
 
   const propMaterial = new THREE.MeshStandardMaterial({
-    color: 0x94a3b8,
-    metalness: 0.35,
-    roughness: 0.4,
+    color: 0xf6ede4,
+    metalness: 0.25,
+    roughness: 0.35,
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.85,
   });
 
-  const cyanAccentMaterial = new THREE.MeshStandardMaterial({
-    color: 0x22d3ee,
-    emissive: 0x06b6d4,
-    emissiveIntensity: 1.5,
+  const orangeAccentMaterial = new THREE.MeshStandardMaterial({
+    color: 0xff6b1a,
+    emissive: 0xff8c42,
+    emissiveIntensity: 1.35,
+    metalness: 0.2,
+    roughness: 0.28,
+  });
+
+  const skyAccentMaterial = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 1.4,
     metalness: 0.2,
     roughness: 0.25,
   });
 
   const frontGreenLedMaterial = new THREE.MeshStandardMaterial({
-    color: 0x4ade80,
+    color: 0x12b76a,
     emissive: 0x22c55e,
-    emissiveIntensity: 2.2,
+    emissiveIntensity: 2.1,
     roughness: 0.2,
   });
 
   const rearRedLedMaterial = new THREE.MeshStandardMaterial({
-    color: 0xf87171,
+    color: 0xef4444,
     emissive: 0xef4444,
-    emissiveIntensity: 2.2,
+    emissiveIntensity: 2.1,
     roughness: 0.2,
   });
 
   const cameraHousingMaterial = new THREE.MeshStandardMaterial({
-    color: 0x090d16,
+    color: 0x120d0b,
     metalness: 0.8,
-    roughness: 0.2,
+    roughness: 0.22,
   });
 
-  // --- Central rounded body (capsule rotated flat along the Z axis) ---
+  // --- Central body (capsule rotated flat along the Z axis) ---
   const bodyGeometry = new THREE.CapsuleGeometry(0.28, 0.48, 8, 20);
   const bodyMesh = new THREE.Mesh(bodyGeometry, bodyMaterial);
   bodyMesh.rotation.x = Math.PI / 2;
   bodyMesh.scale.set(1.18, 1.0, 0.44);
   group.add(bodyMesh);
 
-  // --- Sleek dark metallic top plate ---
+  // --- Top canopy plate ---
   const topPlateGeometry = new THREE.CylinderGeometry(0.24, 0.3, 0.055, 24);
   const topPlateMesh = new THREE.Mesh(topPlateGeometry, topPlateMaterial);
   topPlateMesh.position.y = 0.125;
   topPlateMesh.scale.set(1.05, 1.0, 1.42);
   group.add(topPlateMesh);
 
-  // Cyan emissive accent ring on the top plate
+  // Glowing orange status ring on the top plate
   const topRingGeometry = new THREE.TorusGeometry(0.11, 0.014, 10, 28);
-  const topRingMesh = new THREE.Mesh(topRingGeometry, cyanAccentMaterial);
+  const topRingMesh = new THREE.Mesh(topRingGeometry, orangeAccentMaterial);
   topRingMesh.rotation.x = Math.PI / 2;
   topRingMesh.position.set(0, 0.158, -0.02);
   group.add(topRingMesh);
 
-  // Side cyan emissive strips along the central chassis
+  // Side orange accent strips along the fuselage
   const sideStripGeometry = new THREE.BoxGeometry(0.02, 0.026, 0.44);
-  const leftSideStrip = new THREE.Mesh(sideStripGeometry, cyanAccentMaterial);
+  const leftSideStrip = new THREE.Mesh(sideStripGeometry, orangeAccentMaterial);
   leftSideStrip.position.set(-0.31, 0.01, 0);
   group.add(leftSideStrip);
 
-  const rightSideStrip = new THREE.Mesh(sideStripGeometry, cyanAccentMaterial);
+  const rightSideStrip = new THREE.Mesh(sideStripGeometry, orangeAccentMaterial);
   rightSideStrip.position.set(0.31, 0.01, 0);
   group.add(rightSideStrip);
 
-  // --- Front under-nose camera sphere ---
-  // Positive Z faces forward toward the viewer.
+  // --- Front under-nose camera sphere (positive Z faces forward) ---
   const cameraGroup = new THREE.Group();
   cameraGroup.position.set(0, -0.14, 0.34);
 
@@ -106,18 +113,15 @@ export function createDrone(THREE) {
   const cameraSphere = new THREE.Mesh(cameraSphereGeometry, cameraHousingMaterial);
   cameraGroup.add(cameraSphere);
 
-  // Small glowing cyan lens ring on the front of the camera sphere
+  // Subtle sky-blue lens ring on the front of the camera sphere
   const lensRingGeometry = new THREE.TorusGeometry(0.042, 0.009, 8, 20);
-  const lensRing = new THREE.Mesh(lensRingGeometry, cyanAccentMaterial);
+  const lensRing = new THREE.Mesh(lensRingGeometry, skyAccentMaterial);
   lensRing.position.z = 0.084;
   cameraGroup.add(lensRing);
 
   group.add(cameraGroup);
 
-  // --- 4 arms at 45 degrees, 4 motors, 4 propellers, and LEDs ---
-  // Angles: 45°, 135°, 225°, 315° around the Y axis.
-  // Front arms have z > 0 (45° and 135° when x = cos, z = sin);
-  // Rear arms have z < 0 (225° and 315°).
+  // --- 4 arms at 45°, 4 motors, 4 thin propellers, and front/rear LEDs ---
   const armConfigs = [
     { angle: Math.PI / 4, isFront: true, spinDirection: -1 }, // Front-right (CW)
     { angle: (3 * Math.PI) / 4, isFront: true, spinDirection: 1 }, // Front-left (CCW)
@@ -126,7 +130,7 @@ export function createDrone(THREE) {
   ];
 
   const armLength = 0.72;
-  const armRadius = 0.56; // Center of arm along its direction
+  const armRadius = 0.56;
   const motorRadiusFromCenter = 0.92;
 
   const armGeometry = new THREE.BoxGeometry(0.075, 0.048, armLength);
@@ -155,8 +159,8 @@ export function createDrone(THREE) {
     armMesh.rotation.y = Math.atan2(dirX, dirZ);
     group.add(armMesh);
 
-    // Subtle cyan accent collar on each arm
-    const armAccent = new THREE.Mesh(armAccentGeometry, cyanAccentMaterial);
+    // Warm orange collar on each arm
+    const armAccent = new THREE.Mesh(armAccentGeometry, orangeAccentMaterial);
     armAccent.position.set(dirX * 0.66, 0.018, dirZ * 0.66);
     armAccent.rotation.y = Math.atan2(dirX, dirZ);
     group.add(armAccent);
@@ -172,7 +176,7 @@ export function createDrone(THREE) {
     const motorBody = new THREE.Mesh(motorBodyGeometry, motorMaterial);
     motorGroup.add(motorBody);
 
-    const motorRing = new THREE.Mesh(motorRingGeometry, cyanAccentMaterial);
+    const motorRing = new THREE.Mesh(motorRingGeometry, orangeAccentMaterial);
     motorRing.rotation.x = Math.PI / 2;
     motorRing.position.y = -0.025;
     motorGroup.add(motorRing);
@@ -182,7 +186,7 @@ export function createDrone(THREE) {
     motorCap.position.y = 0.085;
     motorGroup.add(motorCap);
 
-    // Thin two-blade propeller mounted on top of the motor
+    // Thin two-blade propeller spinning above the motor
     const propGroup = new THREE.Group();
     propGroup.position.y = 0.095;
     propGroup.userData.direction = spinDirection;
@@ -191,7 +195,6 @@ export function createDrone(THREE) {
     propGroup.add(propHub);
 
     const propBlade = new THREE.Mesh(propBladeGeometry, propMaterial);
-    // Slight pitch angle so the blades catch light as they spin
     propBlade.rotation.x = spinDirection * 0.08;
     propGroup.add(propBlade);
 

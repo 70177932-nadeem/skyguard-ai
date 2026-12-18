@@ -2,6 +2,15 @@
 "use client";
 
 import { useState } from "react";
+import ScoreRing from "@/components/ScoreRing";
+import {
+  Badge,
+  Button,
+  Card,
+  getRiskBadgeVariant,
+  inputClassName,
+  labelClassName,
+} from "@/components/ui";
 
 // Plain-language questions mapped to estimated telemetry values for the AI model.
 const BEGINNER_QUESTIONS = [
@@ -160,36 +169,33 @@ export default function BeginnerPredictMode({
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
       {/* 4-question beginner form */}
-      <section className="min-w-0 rounded-2xl border border-slate-800 bg-[#0d1b36] p-4 shadow-2xl sm:p-6 lg:col-span-7">
+      <Card className="min-w-0 p-4 sm:p-6 lg:col-span-7">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-cyan-400">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary">
               Quick Pre-Check
             </p>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-muted">
               Tap one answer for each question. No numbers needed.
             </p>
           </div>
-          <span className="shrink-0 rounded-full border border-slate-700 bg-[#071124] px-3 py-1 text-xs font-semibold text-cyan-300">
+          <Badge variant="orange" className="shrink-0">
             {answeredCount} / {BEGINNER_QUESTIONS.length} answered
-          </span>
+          </Badge>
         </div>
 
         <form onSubmit={handleBeginnerSubmit} className="space-y-5">
           {/* Optional drone selector */}
           <div>
-            <label
-              htmlFor="beginner-drone-select"
-              className="mb-1.5 block text-sm font-medium text-slate-300"
-            >
-              Drone <span className="text-xs text-slate-400">(optional)</span>
+            <label htmlFor="beginner-drone-select" className={labelClassName}>
+              Drone <span className="text-xs font-normal text-muted">(optional)</span>
             </label>
             <select
               id="beginner-drone-select"
               value={selectedDroneId}
               onChange={(e) => onSelectDrone(e.target.value)}
               disabled={loadingDrones}
-              className="w-full rounded-xl border border-slate-700 bg-[#071124] px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 disabled:opacity-60"
+              className={inputClassName}
             >
               <option value="">
                 {loadingDrones
@@ -209,11 +215,11 @@ export default function BeginnerPredictMode({
             {BEGINNER_QUESTIONS.map((item, index) => (
               <fieldset
                 key={item.id}
-                className="min-w-0 rounded-xl border border-slate-800 bg-[#071124] p-3.5 sm:p-4"
+                className="min-w-0 rounded-xl border border-border bg-background/70 p-3.5 sm:p-4"
               >
                 <legend className="sr-only">{item.question}</legend>
-                <p className="mb-3 text-sm font-semibold leading-snug text-white sm:text-base">
-                  <span className="mr-1.5 text-cyan-400">Q{index + 1}.</span>
+                <p className="mb-3 text-sm font-bold leading-snug text-text sm:text-base">
+                  <span className="mr-1.5 text-primary">Q{index + 1}.</span>
                   {item.question}
                 </p>
 
@@ -229,8 +235,8 @@ export default function BeginnerPredictMode({
                         onClick={() => handleSelectOption(item.id, option.id)}
                         className={`flex min-h-[60px] w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition sm:flex-col sm:items-start sm:justify-between ${
                           isSelected
-                            ? "border-cyan-400 bg-cyan-400/15 text-white ring-2 ring-cyan-400/25"
-                            : "border-slate-700 bg-[#0d1b36] text-slate-200 hover:border-cyan-400/50 hover:text-white"
+                            ? "border-primary bg-primary/10 text-text ring-2 ring-primary/20"
+                            : "border-border bg-surface text-text hover:border-primary/45"
                         }`}
                       >
                         <span className="min-w-0 break-words leading-snug">
@@ -240,12 +246,12 @@ export default function BeginnerPredictMode({
                           aria-hidden="true"
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                             isSelected
-                              ? "border-cyan-400 bg-cyan-400"
-                              : "border-slate-500 bg-transparent"
+                              ? "border-primary bg-primary"
+                              : "border-muted/50 bg-transparent"
                           }`}
                         >
                           {isSelected && (
-                            <span className="h-2 w-2 rounded-full bg-slate-950" />
+                            <span className="h-2 w-2 rounded-full bg-white" />
                           )}
                         </span>
                       </button>
@@ -256,102 +262,102 @@ export default function BeginnerPredictMode({
             ))}
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            size="lg"
             disabled={submitting}
-            className="w-full cursor-pointer rounded-xl bg-cyan-400 px-5 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full py-3.5"
           >
             {submitting ? "Checking your drone..." : "Check my drone"}
-          </button>
+          </Button>
         </form>
-      </section>
+      </Card>
 
       {/* Beginner result card */}
       <section className="min-w-0 space-y-4 lg:col-span-5">
         {result ? (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6">
+            <Card className="p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
                     Quick Check Result
                   </p>
-                  <h2 className="mt-1 break-words text-2xl font-bold text-white">
+                  <h2 className="mt-1 break-words text-2xl font-extrabold text-text">
                     {beginnerHeadline}
                   </h2>
                 </div>
 
                 {/* Color-coded risk level badge */}
-                <span
-                  className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
-                    riskBadgeStyles[result.riskLevel] ||
-                    "border-slate-600 bg-slate-800 text-slate-200"
-                  }`}
+                <Badge
+                  variant={getRiskBadgeVariant(result.riskLevel)}
+                  className="shrink-0"
                 >
                   {result.riskLevel} Risk
-                </span>
+                </Badge>
               </div>
 
-              {/* Health score big number */}
-              <div className="mt-5 rounded-xl border border-slate-800 bg-[#071124] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+              {/* Large animated health score ring */}
+              <div className="mt-5 flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-background/80 p-5 text-center">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">
                   Health Score
                 </p>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-5xl font-bold tracking-tight text-cyan-400">
-                    {result.healthScore}
-                  </span>
-                  <span className="text-sm font-medium text-slate-400">
-                    / 100
-                  </span>
-                </div>
+                <ScoreRing
+                  score={result.healthScore}
+                  size={140}
+                  strokeWidth={11}
+                  ariaLabel="Quick check health score"
+                />
               </div>
 
               {/* Actionable recommendation */}
-              <div className="mt-5 rounded-xl border border-slate-800 bg-[#071124] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+              <div className="mt-5 rounded-xl border border-border bg-background/80 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">
                   Recommendation
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-200">
+                <p className="mt-1.5 text-sm leading-relaxed text-text">
                   {result.recommendation}
                 </p>
               </div>
 
               {/* Pre-check disclaimer and shortcut to Advanced mode */}
-              <div className="mt-5 space-y-3 rounded-xl border border-cyan-400/30 bg-cyan-400/10 p-4">
-                <p className="text-xs leading-relaxed text-slate-200">
+              <div className="mt-5 space-y-3 rounded-xl border border-primary/25 bg-primary/8 p-4">
+                <p className="text-xs leading-relaxed text-text/90">
                   This is a rough pre-check based on your answers. For an
                   accurate result switch to Advanced and enter real readings.
                 </p>
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={onSwitchToAdvanced}
-                  className="w-full cursor-pointer rounded-xl border border-cyan-400/60 bg-[#071124] px-4 py-2.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-400/20"
+                  className="w-full py-2.5"
                 >
                   Switch to Advanced
-                </button>
+                </Button>
               </div>
-            </div>
+            </Card>
 
             {/* Prototype disclaimer directly under the result */}
-            <p className="rounded-xl border border-slate-800 bg-[#0d1b36] px-4 py-3 text-xs leading-relaxed text-slate-400">
+            <Card className="px-4 py-3 text-xs leading-relaxed text-muted shadow-xs">
               Prototype trained on simulated data. Not a replacement for a
               professional inspection.
-            </p>
+            </Card>
           </div>
         ) : (
-          <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-6 text-center shadow-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+          <Card className="p-6 text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
               Quick Check Output
             </p>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-muted">
               Answer the 4 questions on the left and tap{" "}
-              <span className="font-semibold text-cyan-300">
+              <span className="font-semibold text-primary-dark">
                 Check my drone
               </span>{" "}
               to see if your drone looks safe to fly.
             </p>
-          </div>
+          </Card>
         )}
       </section>
     </div>

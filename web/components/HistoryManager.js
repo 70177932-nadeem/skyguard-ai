@@ -2,27 +2,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  Badge,
+  Button,
+  Card,
+  getClassBarColor,
+  getRiskBadgeVariant,
+  inputClassName,
+} from "@/components/ui";
 
-// Risk level badge styles matching the dark navy and cyan theme.
-const RISK_BADGE_STYLES = {
-  Low: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
-  Medium: "border-yellow-500/40 bg-yellow-500/15 text-yellow-300",
-  High: "border-red-500/40 bg-red-500/15 text-red-300",
-};
-
-// Returns the label and colors for the Beginner / Advanced source badge.
+// Returns the label and Badge variant for the Beginner / Advanced source badge.
 function getSourceBadge(source) {
   if (source === "beginner") {
     return {
       label: "Beginner",
-      className: "border-cyan-500/40 bg-cyan-500/15 text-cyan-300",
+      variant: "sky",
     };
   }
   return {
     label: "Advanced",
-    className: "border-slate-600 bg-slate-800/80 text-slate-300",
+    variant: "neutral",
   };
 }
 
@@ -247,16 +247,16 @@ export default function HistoryManager() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:py-8">
       {/* Page header and drone filter */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6">
+      <Card className="p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
               Telemetry Archive
             </p>
-            <h1 className="mt-1.5 text-2xl font-bold text-white sm:text-3xl">
+            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-text sm:text-3xl">
               Prediction History
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted">
               Click any prediction to inspect sensor readings, probabilities, and
               recommendations.
             </p>
@@ -265,7 +265,7 @@ export default function HistoryManager() {
           <div className="w-full sm:w-64">
             <label
               htmlFor="history-drone-filter"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.15em] text-slate-400"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-[0.15em] text-muted"
             >
               Filter by Drone
             </label>
@@ -273,7 +273,7 @@ export default function HistoryManager() {
               id="history-drone-filter"
               value={selectedDroneId}
               onChange={(e) => handleDroneFilterChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-[#071124] px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+              className={inputClassName}
             >
               <option value="">All drones</option>
               {drones.map((drone) => (
@@ -284,13 +284,13 @@ export default function HistoryManager() {
             </select>
           </div>
         </div>
-      </section>
+      </Card>
 
       {/* Feedback alerts */}
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-[#B42318]"
         >
           {error}
         </div>
@@ -299,48 +299,49 @@ export default function HistoryManager() {
       {success && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+          className="rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-[#0B7A46]"
         >
           {success}
         </div>
       )}
 
       {/* Main history list section */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-4 shadow-2xl sm:p-6">
+      <Card className="p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-white">
-            Saved Predictions
-          </h2>
+          <h2 className="text-lg font-bold text-text">Saved Predictions</h2>
           {!loading && (
-            <span className="text-xs font-medium text-slate-400">
+            <span className="text-xs font-semibold text-muted">
               {total} {total === 1 ? "prediction" : "predictions"}
             </span>
           )}
         </div>
 
         {loading ? (
-          <div className="rounded-xl border border-slate-800 bg-[#071124] p-8 text-center text-sm text-slate-400">
-            Loading your prediction history...
+          <div className="space-y-3 rounded-xl border border-border bg-background/70 p-4 sm:p-6">
+            <p className="text-center text-sm text-muted">
+              Loading your prediction history...
+            </p>
+            {[1, 2, 3].map((row) => (
+              <div
+                key={row}
+                className="h-12 animate-pulse rounded-xl bg-border/60 motion-reduce:animate-none"
+              />
+            ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-700 bg-[#071124] p-8 text-center">
-            <p className="text-sm font-medium text-slate-300">
-              No predictions yet
-            </p>
-            <Link
-              href="/predict"
-              className="mt-4 inline-flex items-center justify-center rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
-            >
+          <div className="rounded-xl border border-dashed border-border bg-background/70 p-8 text-center">
+            <p className="text-sm font-medium text-muted">No predictions yet</p>
+            <Button href="/predict" variant="primary" size="md" className="mt-4">
               Run New Prediction
-            </Link>
+            </Button>
           </div>
         ) : (
           <>
             {/* Desktop table (hidden on small screens) */}
-            <div className="hidden overflow-x-auto rounded-xl border border-slate-800 bg-[#071124] md:block">
+            <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface md:block">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+                  <tr className="border-b border-border bg-background/90 text-xs uppercase tracking-wider text-muted">
                     <th className="px-4 py-3 font-semibold">Date</th>
                     <th className="px-4 py-3 font-semibold">Drone</th>
                     <th className="px-4 py-3 font-semibold">Source</th>
@@ -352,7 +353,7 @@ export default function HistoryManager() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80">
+                <tbody className="divide-y divide-border">
                   {items.map((item) => {
                     const isSelected = selectedPrediction?.id === item.id;
                     const isConfirming = confirmDeleteId === item.id;
@@ -363,40 +364,39 @@ export default function HistoryManager() {
                       <tr
                         key={item.id}
                         onClick={() => setSelectedPrediction(item)}
-                        className={`cursor-pointer transition hover:bg-slate-800/40 ${
-                          isSelected ? "bg-cyan-400/10" : ""
+                        className={`cursor-pointer transition hover:bg-background/60 ${
+                          isSelected ? "bg-primary/8" : ""
                         }`}
                       >
-                        <td className="px-4 py-3 text-slate-300">
+                        <td className="px-4 py-3 text-muted">
                           {formatDateTime(item.createdAt)}
                         </td>
-                        <td className="px-4 py-3 text-slate-200">
+                        <td className="px-4 py-3 text-text">
                           {item.droneName || (
-                            <span className="text-slate-500">No drone</span>
+                            <span className="text-muted/70">No drone</span>
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <span
-                            className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${sourceBadge.className}`}
+                          <Badge
+                            variant={sourceBadge.variant}
+                            className="px-2.5 py-0.5"
                           >
                             {sourceBadge.label}
-                          </span>
+                          </Badge>
                         </td>
-                        <td className="px-4 py-3 font-medium text-white">
+                        <td className="px-4 py-3 font-semibold text-text">
                           {item.prediction}
                         </td>
-                        <td className="px-4 py-3 font-mono font-semibold text-cyan-300">
+                        <td className="px-4 py-3 font-mono font-bold text-primary-dark">
                           {item.healthScore}
                         </td>
                         <td className="px-4 py-3">
-                          <span
-                            className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                              RISK_BADGE_STYLES[item.riskLevel] ||
-                              "border-slate-700 bg-slate-800 text-slate-300"
-                            }`}
+                          <Badge
+                            variant={getRiskBadgeVariant(item.riskLevel)}
+                            className="px-2.5 py-0.5"
                           >
                             {item.riskLevel}
-                          </span>
+                          </Badge>
                         </td>
                         <td
                           className="px-4 py-3 text-right"
@@ -404,38 +404,44 @@ export default function HistoryManager() {
                         >
                           {isConfirming ? (
                             <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-                              <span className="text-xs font-medium text-red-200">
+                              <span className="text-xs font-semibold text-[#B42318]">
                                 Are you sure?
                               </span>
-                              <button
+                              <Button
                                 type="button"
+                                variant="danger"
+                                size="xs"
                                 disabled={isDeleting}
                                 onClick={() => handleDelete(item.id)}
-                                className="cursor-pointer rounded-lg bg-red-500 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="px-2.5 py-1"
                               >
                                 {isDeleting ? "Deleting..." : "Yes"}
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 type="button"
+                                variant="secondary"
+                                size="xs"
                                 disabled={isDeleting}
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="cursor-pointer rounded-lg border border-slate-700 bg-[#0d1b36] px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="px-2.5 py-1"
                               >
                                 Cancel
-                              </button>
+                              </Button>
                             </div>
                           ) : (
-                            <button
+                            <Button
                               type="button"
+                              variant="dangerOutline"
+                              size="xs"
                               onClick={() => {
                                 setConfirmDeleteId(item.id);
                                 setError("");
                                 setSuccess("");
                               }}
-                              className="cursor-pointer rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-medium text-red-200 transition hover:bg-red-500/20"
+                              className="px-3 py-1"
                             >
                               Delete
-                            </button>
+                            </Button>
                           )}
                         </td>
                       </tr>
@@ -459,91 +465,94 @@ export default function HistoryManager() {
                     onClick={() => setSelectedPrediction(item)}
                     className={`cursor-pointer rounded-xl border p-4 transition ${
                       isSelected
-                        ? "border-cyan-400/60 bg-cyan-400/10"
-                        : "border-slate-800 bg-[#071124] hover:border-slate-700"
+                        ? "border-primary/50 bg-primary/8"
+                        : "border-border bg-background/60 hover:border-primary/35"
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="break-words text-base font-semibold text-white">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-base font-bold text-text">
                           {item.prediction}
                         </p>
-                        <p className="mt-0.5 truncate text-xs text-cyan-300">
+                        <p className="mt-0.5 truncate text-xs font-medium text-primary-dark">
                           {item.droneName || "No drone"}
                         </p>
                       </div>
                       <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
-                        <span
-                          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${sourceBadge.className}`}
+                        <Badge
+                          variant={sourceBadge.variant}
+                          className="px-2.5 py-0.5"
                         >
                           {sourceBadge.label}
-                        </span>
-                        <span
-                          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                            RISK_BADGE_STYLES[item.riskLevel] ||
-                            "border-slate-700 bg-slate-800 text-slate-300"
-                          }`}
+                        </Badge>
+                        <Badge
+                          variant={getRiskBadgeVariant(item.riskLevel)}
+                          className="px-2.5 py-0.5"
                         >
                           {item.riskLevel}
-                        </span>
+                        </Badge>
                       </div>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between gap-2 text-xs text-slate-400">
+                    <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted">
                       <span>{formatDateTime(item.createdAt)}</span>
-                      <span className="font-mono font-semibold text-cyan-300">
+                      <span className="font-mono font-bold text-primary-dark">
                         Health: {item.healthScore}
                       </span>
                     </div>
 
                     <div
-                      className="mt-3 border-t border-slate-800 pt-3"
+                      className="mt-3 border-t border-border pt-3"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {isConfirming ? (
-                        <div className="flex flex-col gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-2.5">
-                          <span className="text-xs font-medium text-red-200">
+                        <div className="flex flex-col gap-2 rounded-lg border border-danger/30 bg-danger/8 p-2.5">
+                          <span className="text-xs font-semibold text-[#B42318]">
                             Are you sure?
                           </span>
                           <div className="flex flex-wrap gap-2">
-                            <button
+                            <Button
                               type="button"
+                              variant="danger"
+                              size="xs"
                               disabled={isDeleting}
                               onClick={() => handleDelete(item.id)}
-                              className="cursor-pointer rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               {isDeleting ? "Deleting..." : "Yes"}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
+                              variant="secondary"
+                              size="xs"
                               disabled={isDeleting}
                               onClick={() => setConfirmDeleteId(null)}
-                              className="cursor-pointer rounded-lg border border-slate-600 bg-[#0d1b36] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               Cancel
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       ) : (
                         <div className="flex items-center justify-between gap-2">
-                          <button
+                          <Button
                             type="button"
+                            variant="orangeOutline"
+                            size="xs"
                             onClick={() => setSelectedPrediction(item)}
-                            className="cursor-pointer rounded-lg border border-cyan-400/40 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-400/20"
                           >
                             View details
-                          </button>
-                          <button
+                          </Button>
+                          <Button
                             type="button"
+                            variant="dangerOutline"
+                            size="xs"
                             onClick={() => {
                               setConfirmDeleteId(item.id);
                               setError("");
                               setSuccess("");
                             }}
-                            className="cursor-pointer rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
                           >
                             Delete
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>
@@ -554,151 +563,148 @@ export default function HistoryManager() {
 
             {/* Pagination controls */}
             <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted">
                 Page {page} of {pages}
               </p>
               <div className="flex w-full gap-2 sm:w-auto">
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   disabled={page <= 1 || loading}
                   onClick={() => {
                     setConfirmDeleteId(null);
                     setPage((prev) => Math.max(1, prev - 1));
                   }}
-                  className="flex-1 cursor-pointer rounded-xl border border-slate-700 bg-[#071124] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/60 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial"
+                  className="flex-1 sm:flex-initial"
                 >
                   Previous
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   disabled={page >= pages || loading}
                   onClick={() => {
                     setConfirmDeleteId(null);
                     setPage((prev) => prev + 1);
                   }}
-                  className="flex-1 cursor-pointer rounded-xl border border-slate-700 bg-[#071124] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/60 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial"
+                  className="flex-1 sm:flex-initial"
                 >
                   Next
-                </button>
+                </Button>
               </div>
             </div>
           </>
         )}
-      </section>
+      </Card>
 
       {/* Details panel shown when the user clicks a prediction row or card */}
       {selectedPrediction && (
-        <section
-          aria-label="Prediction details"
-          className="rounded-2xl border border-cyan-400/40 bg-[#0d1b36] p-5 shadow-2xl sm:p-6"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-                Prediction Details
-              </p>
-              <h2 className="mt-1 break-words text-xl font-bold text-white sm:text-2xl">
-                {selectedPrediction.prediction}
-              </h2>
-              <p className="mt-1 text-xs text-slate-400">
-                {selectedPrediction.droneName || "No drone"} •{" "}
-                {formatDateTime(selectedPrediction.createdAt)}
-              </p>
-            </div>
+        <section aria-label="Prediction details">
+          <Card className="border-primary/40 p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                  Prediction Details
+                </p>
+                <h2 className="mt-1 break-words text-xl font-extrabold text-text sm:text-2xl">
+                  {selectedPrediction.prediction}
+                </h2>
+                <p className="mt-1 text-xs text-muted">
+                  {selectedPrediction.droneName || "No drone"} •{" "}
+                  {formatDateTime(selectedPrediction.createdAt)}
+                </p>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                  getSourceBadge(selectedPrediction.source).className
-                }`}
-              >
-                {getSourceBadge(selectedPrediction.source).label}
-              </span>
-              <span
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                  RISK_BADGE_STYLES[selectedPrediction.riskLevel] ||
-                  "border-slate-700 bg-slate-800 text-slate-300"
-                }`}
-              >
-                {selectedPrediction.riskLevel} Risk
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedPrediction(null)}
-                className="cursor-pointer rounded-xl border border-slate-700 bg-[#071124] px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-
-          {/* Five sensor readings */}
-          <div className="mt-5">
-            <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-              Telemetry Readings
-            </p>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-              {READING_ITEMS.map((reading) => (
-                <div
-                  key={reading.key}
-                  className="rounded-xl border border-slate-800 bg-[#071124] p-3"
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={getSourceBadge(selectedPrediction.source).variant}>
+                  {getSourceBadge(selectedPrediction.source).label}
+                </Badge>
+                <Badge variant={getRiskBadgeVariant(selectedPrediction.riskLevel)}>
+                  {selectedPrediction.riskLevel} Risk
+                </Badge>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="xs"
+                  onClick={() => setSelectedPrediction(null)}
                 >
-                  <p className="text-[11px] font-medium text-slate-400">
-                    {reading.label}
-                  </p>
-                  <p className="mt-1 font-mono text-base font-bold text-cyan-300">
-                    {selectedPrediction[reading.key]}{" "}
-                    <span className="text-xs font-normal text-slate-400">
-                      {reading.unit}
-                    </span>
-                  </p>
-                </div>
-              ))}
+                  Close
+                </Button>
+              </div>
             </div>
-          </div>
 
-          {/* Class probabilities and recommendation */}
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-800 bg-[#071124] p-4">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                Class Probabilities
+            {/* Five sensor readings */}
+            <div className="mt-5">
+              <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-muted">
+                Telemetry Readings
               </p>
-              <div className="space-y-2.5">
-                {probabilityEntries.map((entry) => (
-                  <div key={entry.label} className="space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="truncate font-medium text-slate-200">
-                        {entry.label}
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                {READING_ITEMS.map((reading) => (
+                  <div
+                    key={reading.key}
+                    className="rounded-xl border border-border bg-background/70 p-3"
+                  >
+                    <p className="text-[11px] font-medium text-muted">
+                      {reading.label}
+                    </p>
+                    <p className="mt-1 font-mono text-base font-bold text-primary-dark">
+                      {selectedPrediction[reading.key]}{" "}
+                      <span className="text-xs font-normal text-muted">
+                        {reading.unit}
                       </span>
-                      <span className="shrink-0 font-semibold text-cyan-300">
-                        {entry.percent}%
-                      </span>
-                    </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0d1b36]">
-                      <div
-                        className="h-full rounded-full bg-cyan-400 transition-all duration-300"
-                        style={{ width: `${entry.percent}%` }}
-                      />
-                    </div>
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-[#071124] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                  Recommendation
+            {/* Class probabilities and recommendation */}
+            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+              <div className="rounded-xl border border-border bg-background/70 p-4">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.15em] text-muted">
+                  Class Probabilities
                 </p>
-                <span className="font-mono text-xs font-semibold text-cyan-300">
-                  Health: {selectedPrediction.healthScore} / 100
-                </span>
+                <div className="space-y-2.5">
+                  {probabilityEntries.map((entry) => (
+                    <div key={entry.label} className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="truncate font-semibold text-text">
+                          {entry.label}
+                        </span>
+                        <span className="shrink-0 font-bold text-primary-dark">
+                          {entry.percent}%
+                        </span>
+                      </div>
+                      <div className="h-2.5 w-full overflow-hidden rounded-full border border-border/60 bg-surface">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${getClassBarColor(
+                            entry.label
+                          )}`}
+                          style={{ width: `${entry.percent}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-200">
-                {selectedPrediction.recommendation}
-              </p>
+
+              <div className="rounded-xl border border-border bg-background/70 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">
+                    Recommendation
+                  </p>
+                  <span className="font-mono text-xs font-bold text-primary-dark">
+                    Health: {selectedPrediction.healthScore} / 100
+                  </span>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-text">
+                  {selectedPrediction.recommendation}
+                </p>
+              </div>
             </div>
-          </div>
+          </Card>
         </section>
       )}
     </div>

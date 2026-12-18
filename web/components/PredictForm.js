@@ -4,7 +4,18 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import BeginnerPredictMode from "@/components/BeginnerPredictMode";
+import ScoreRing from "@/components/ScoreRing";
 import TelemetryGuideBox from "@/components/TelemetryGuideBox";
+import {
+  Badge,
+  Button,
+  Card,
+  RISK_BADGE_CLASSES,
+  getClassBarColor,
+  getRiskBadgeVariant,
+  inputClassName,
+  labelClassName,
+} from "@/components/ui";
 
 // Configuration for each telemetry slider: range, beginner help text, and warning zones.
 const TELEMETRY_FIELDS = [
@@ -98,10 +109,10 @@ const SIMULATION_SCENARIOS = [
 
 // Styles for the live zone status pill shown next to each input value.
 const STATUS_STYLES = {
-  normal: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
-  warning: "border-yellow-500/40 bg-yellow-500/15 text-yellow-300",
-  highRisk: "border-red-500/40 bg-red-500/15 text-red-300",
-  empty: "border-slate-700 bg-slate-800/70 text-slate-400",
+  normal: "border-success/30 bg-success/10 text-[#0B7A46]",
+  warning: "border-warning/35 bg-warning/12 text-[#A86200]",
+  highRisk: "border-danger/30 bg-danger/10 text-[#C42B2B]",
+  empty: "border-border bg-background text-muted",
 };
 
 // Returns the live status label and color classes for a single field reading.
@@ -175,13 +186,6 @@ const PRESETS = [
     },
   },
 ];
-
-// Badge color classes mapped to each risk level.
-const RISK_BADGE_STYLES = {
-  Low: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
-  Medium: "border-yellow-500/40 bg-yellow-500/15 text-yellow-300",
-  High: "border-red-500/40 bg-red-500/15 text-red-300",
-};
 
 export default function PredictForm() {
   const router = useRouter();
@@ -358,16 +362,16 @@ export default function PredictForm() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:py-8">
       {/* Page header with Beginner / Advanced mode switch */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6">
+      <Card className="p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
               AI Diagnostics
             </p>
-            <h1 className="mt-1.5 text-2xl font-bold text-white sm:text-3xl">
+            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-text sm:text-3xl">
               New Telemetry Prediction
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted">
               {mode === "beginner"
                 ? "Answer 4 simple questions for a quick pre-flight check."
                 : "Adjust sensor readings or load a sample scenario to analyze drone health."}
@@ -378,16 +382,16 @@ export default function PredictForm() {
           <div
             role="group"
             aria-label="Prediction mode"
-            className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-slate-700 bg-[#071124] p-1 sm:w-auto sm:shrink-0"
+            className="grid w-full grid-cols-2 gap-1.5 rounded-full border border-border bg-background p-1 sm:w-auto sm:shrink-0"
           >
             <button
               type="button"
               aria-pressed={mode === "beginner"}
               onClick={() => handleModeChange("beginner")}
-              className={`min-h-[40px] cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              className={`min-h-[40px] cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition ${
                 mode === "beginner"
-                  ? "bg-cyan-400 text-slate-950 shadow-sm"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-primary text-white shadow-xs"
+                  : "text-muted hover:text-text"
               }`}
             >
               Beginner
@@ -396,23 +400,23 @@ export default function PredictForm() {
               type="button"
               aria-pressed={mode === "advanced"}
               onClick={() => handleModeChange("advanced")}
-              className={`min-h-[40px] cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              className={`min-h-[40px] cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition ${
                 mode === "advanced"
-                  ? "bg-cyan-400 text-slate-950 shadow-sm"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-primary text-white shadow-xs"
+                  : "text-muted hover:text-text"
               }`}
             >
               Advanced
             </button>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Error banner (including 429 daily limit and 502 service busy messages) */}
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-200"
+          className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-[#B42318]"
         >
           {error}
         </div>
@@ -426,275 +430,285 @@ export default function PredictForm() {
           onSelectDrone={setSelectedDroneId}
           submitting={submitting}
           result={result}
-          riskBadgeStyles={RISK_BADGE_STYLES}
+          riskBadgeStyles={RISK_BADGE_CLASSES}
           onSubmit={submitPrediction}
           onValidationError={setError}
           onSwitchToAdvanced={() => handleModeChange("advanced")}
         />
       ) : (
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Telemetry input form */}
-        <section className="min-w-0 rounded-2xl border border-slate-800 bg-[#0d1b36] p-4 shadow-2xl sm:p-6 lg:col-span-7">
-          {/* Collapsible beginner guide */}
-          <TelemetryGuideBox />
+          {/* Telemetry input form */}
+          <Card className="min-w-0 p-4 sm:p-6 lg:col-span-7">
+            {/* Collapsible beginner guide */}
+            <TelemetryGuideBox />
 
-          {/* Example preset buttons and random flight simulator */}
-          <div className="mb-5">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                Load Example Values
-              </p>
-              <button
-                type="button"
-                onClick={handleSimulateFlight}
-                className="cursor-pointer rounded-xl border border-cyan-400/50 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-400/20"
-              >
-                Simulate flight
-              </button>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
+            {/* Example preset buttons and random flight simulator */}
+            <div className="mb-5">
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-muted">
+                  Load Example Values
+                </p>
+                <Button
                   type="button"
-                  onClick={() => applyPreset(preset.values)}
-                  className="rounded-xl border border-slate-700 bg-[#071124] px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-300 cursor-pointer"
+                  variant="orangeOutline"
+                  size="xs"
+                  onClick={handleSimulateFlight}
                 >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Optional drone selector */}
-            <div>
-              <label
-                htmlFor="drone-select"
-                className="mb-1.5 block text-sm font-medium text-slate-300"
-              >
-                Drone <span className="text-xs text-slate-400">(optional)</span>
-              </label>
-              <select
-                id="drone-select"
-                value={selectedDroneId}
-                onChange={(e) => setSelectedDroneId(e.target.value)}
-                disabled={loadingDrones}
-                className="w-full rounded-xl border border-slate-700 bg-[#071124] px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 disabled:opacity-60"
-              >
-                <option value="">
-                  {loadingDrones
-                    ? "Loading your drones..."
-                    : "No drone selected (optional)"}
-                </option>
-                {drones.map((drone) => (
-                  <option key={drone.id} value={drone.id}>
-                    {drone.model ? `${drone.name} (${drone.model})` : drone.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Five synchronized range sliders and number boxes */}
-            <div className="space-y-4">
-              {TELEMETRY_FIELDS.map((field) => {
-                const rawVal = readings[field.key];
-                const parsedNum = Number(rawVal);
-                // Keep the slider position valid even while the user clears the number box.
-                const sliderVal =
-                  rawVal !== "" && Number.isFinite(parsedNum)
-                    ? Math.min(field.max, Math.max(field.min, parsedNum))
-                    : field.min;
-                // Compute live Normal / Warning / High risk badge from current input value.
-                const status = getFieldStatus(field, rawVal);
-
-                return (
-                  <div
-                    key={field.key}
-                    className="rounded-xl border border-slate-800 bg-[#071124] p-3.5"
+                  Simulate flight
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {PRESETS.map((preset) => (
+                  <Button
+                    key={preset.label}
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => applyPreset(preset.values)}
+                    className="py-2"
                   >
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <label
-                        htmlFor={`${field.key}-number`}
-                        className="text-sm font-medium text-slate-200"
-                      >
-                        {field.label}{" "}
-                        <span className="text-xs text-slate-400">
-                          ({field.unit})
-                        </span>
-                      </label>
-                      <span className="shrink-0 text-xs text-slate-400">
-                        {field.min} – {field.max}
-                      </span>
-                    </div>
+                    {preset.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
 
-                    <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
-                      <input
-                        id={`${field.key}-slider`}
-                        aria-label={`${field.label} slider`}
-                        type="range"
-                        min={field.min}
-                        max={field.max}
-                        step={field.step}
-                        value={sliderVal}
-                        onChange={(e) =>
-                          handleSliderChange(field.key, e.target.value)
-                        }
-                        className="h-2 min-w-[120px] flex-1 cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
-                      />
-                      <div className="flex shrink-0 items-center gap-2">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Optional drone selector */}
+              <div>
+                <label htmlFor="drone-select" className={labelClassName}>
+                  Drone <span className="text-xs font-normal text-muted">(optional)</span>
+                </label>
+                <select
+                  id="drone-select"
+                  value={selectedDroneId}
+                  onChange={(e) => setSelectedDroneId(e.target.value)}
+                  disabled={loadingDrones}
+                  className={inputClassName}
+                >
+                  <option value="">
+                    {loadingDrones
+                      ? "Loading your drones..."
+                      : "No drone selected (optional)"}
+                  </option>
+                  {drones.map((drone) => (
+                    <option key={drone.id} value={drone.id}>
+                      {drone.model ? `${drone.name} (${drone.model})` : drone.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Five synchronized range sliders and number boxes */}
+              <div className="space-y-4">
+                {TELEMETRY_FIELDS.map((field) => {
+                  const rawVal = readings[field.key];
+                  const parsedNum = Number(rawVal);
+                  // Keep the slider position valid even while the user clears the number box.
+                  const sliderVal =
+                    rawVal !== "" && Number.isFinite(parsedNum)
+                      ? Math.min(field.max, Math.max(field.min, parsedNum))
+                      : field.min;
+                  // Compute live Normal / Warning / High risk badge from current input value.
+                  const status = getFieldStatus(field, rawVal);
+                  const sliderPercent = Math.max(
+                    0,
+                    Math.min(
+                      100,
+                      ((sliderVal - field.min) / (field.max - field.min)) * 100
+                    )
+                  );
+
+                  return (
+                    <div
+                      key={field.key}
+                      className="rounded-xl border border-border bg-background/70 p-3.5"
+                    >
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor={`${field.key}-number`}
+                          className="text-sm font-semibold text-text"
+                        >
+                          {field.label}{" "}
+                          <span className="text-xs font-normal text-muted">
+                            ({field.unit})
+                          </span>
+                        </label>
+                        <span className="shrink-0 text-xs text-muted">
+                          {field.min} – {field.max}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap sm:gap-3">
                         <input
-                          id={`${field.key}-number`}
-                          name={field.key}
-                          type="number"
+                          id={`${field.key}-slider`}
+                          aria-label={`${field.label} slider`}
+                          type="range"
                           min={field.min}
                           max={field.max}
                           step={field.step}
-                          required
-                          value={rawVal}
+                          value={sliderVal}
                           onChange={(e) =>
-                            handleNumberChange(field.key, e.target.value)
+                            handleSliderChange(field.key, e.target.value)
                           }
-                          className="w-20 rounded-lg border border-slate-700 bg-[#0d1b36] px-2.5 py-1.5 text-right text-sm font-medium text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 sm:w-24"
+                          style={{
+                            background: `linear-gradient(to right, var(--primary) ${sliderPercent}%, rgba(255, 107, 26, 0.22) ${sliderPercent}%)`,
+                          }}
+                          className="h-3.5 min-w-[160px] flex-1 cursor-pointer appearance-none rounded-full accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-moz-range-progress]:h-3.5 [&::-moz-range-progress]:rounded-full [&::-moz-range-progress]:bg-primary [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-surface [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:shadow-[0_2px_8px_rgba(255,107,26,0.45)] [&::-moz-range-track]:h-3.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-primary/25 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-surface [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow-[0_2px_8px_rgba(255,107,26,0.45)]"
                         />
-                        <span
-                          className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${status.className}`}
-                        >
-                          {status.label}
-                        </span>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <input
+                            id={`${field.key}-number`}
+                            name={field.key}
+                            type="number"
+                            min={field.min}
+                            max={field.max}
+                            step={field.step}
+                            required
+                            value={rawVal}
+                            onChange={(e) =>
+                              handleNumberChange(field.key, e.target.value)
+                            }
+                            className="w-20 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-right text-sm font-semibold text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 sm:w-24"
+                          />
+                          <span
+                            className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${status.className}`}
+                          >
+                            {status.label}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Beginner-friendly help text */}
+                      <div className="mt-2.5 space-y-1 border-t border-border/80 pt-2 text-xs leading-relaxed text-muted">
+                        <p>
+                          <span className="font-semibold text-text/85">
+                            What it is:
+                          </span>{" "}
+                          {field.whatItIs}
+                        </p>
+                        <p>
+                          <span className="font-semibold text-text/85">
+                            Where to find it:
+                          </span>{" "}
+                          {field.whereToFind}
+                        </p>
                       </div>
                     </div>
-
-                    {/* Beginner-friendly help text */}
-                    <div className="mt-2.5 space-y-1 border-t border-slate-800/80 pt-2 text-xs leading-relaxed text-slate-400">
-                      <p>
-                        <span className="font-medium text-slate-300">
-                          What it is:
-                        </span>{" "}
-                        {field.whatItIs}
-                      </p>
-                      <p>
-                        <span className="font-medium text-slate-300">
-                          Where to find it:
-                        </span>{" "}
-                        {field.whereToFind}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-            >
-              {submitting ? "Running AI Prediction..." : "Run Prediction"}
-            </button>
-          </form>
-
-          <p className="mt-4 text-xs leading-relaxed text-slate-400">
-            Zones come from the 5th to 95th percentile of the simulated training
-            data, not a manufacturer standard.
-          </p>
-        </section>
-
-        {/* Prediction result card */}
-        <section className="min-w-0 space-y-4 lg:col-span-5">
-          {result ? (
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-5 shadow-2xl sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-                      Diagnostic Result
-                    </p>
-                    <h2 className="mt-1 break-words text-2xl font-bold text-white">
-                      {result.prediction}
-                    </h2>
-                  </div>
-
-                  {/* Color-coded risk level badge */}
-                  <span
-                    className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
-                      RISK_BADGE_STYLES[result.riskLevel] ||
-                      "border-slate-600 bg-slate-800 text-slate-200"
-                    }`}
-                  >
-                    {result.riskLevel} Risk
-                  </span>
-                </div>
-
-                {/* Health score big number */}
-                <div className="mt-5 rounded-xl border border-slate-800 bg-[#071124] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                    Health Score
-                  </p>
-                  <div className="mt-1 flex items-baseline gap-2">
-                    <span className="text-5xl font-bold tracking-tight text-cyan-400">
-                      {result.healthScore}
-                    </span>
-                    <span className="text-sm font-medium text-slate-400">
-                      / 100
-                    </span>
-                  </div>
-                </div>
-
-                {/* Class probability bars */}
-                <div className="mt-5 space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                    Class Probabilities
-                  </p>
-                  {probabilityEntries.map((item) => (
-                    <div key={item.label} className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate font-medium text-slate-200">
-                          {item.label}
-                        </span>
-                        <span className="shrink-0 font-semibold text-cyan-300">
-                          {item.percent}%
-                        </span>
-                      </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#071124]">
-                        <div
-                          className="h-full rounded-full bg-cyan-400 transition-all duration-300"
-                          style={{ width: `${item.percent}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Actionable recommendation */}
-                <div className="mt-5 rounded-xl border border-slate-800 bg-[#071124] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                    Recommendation
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-200">
-                    {result.recommendation}
-                  </p>
-                </div>
+                  );
+                })}
               </div>
 
-              {/* Prototype disclaimer directly under the result */}
-              <p className="rounded-xl border border-slate-800 bg-[#0d1b36] px-4 py-3 text-xs leading-relaxed text-slate-400">
-                Prototype trained on simulated data. Not a replacement for a
-                professional inspection.
-              </p>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1b36] p-6 text-center shadow-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-                Prediction Output
-              </p>
-              <p className="mt-2 text-sm text-slate-300">
-                Submit telemetry readings on the left to view the predicted fault
-                status, health score, risk level, and maintenance recommendation.
-              </p>
-            </div>
-          )}
-        </section>
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={submitting}
+                className="w-full"
+              >
+                {submitting ? "Running AI Prediction..." : "Run Prediction"}
+              </Button>
+            </form>
+
+            <p className="mt-4 text-xs leading-relaxed text-muted">
+              Zones come from the 5th to 95th percentile of the simulated training
+              data, not a manufacturer standard.
+            </p>
+          </Card>
+
+          {/* Prediction result card */}
+          <section className="min-w-0 space-y-4 lg:col-span-5">
+            {result ? (
+              <div className="space-y-4">
+                <Card className="p-5 sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                        Diagnostic Result
+                      </p>
+                      <h2 className="mt-1 break-words text-2xl font-extrabold text-text">
+                        {result.prediction}
+                      </h2>
+                    </div>
+
+                    {/* Color-coded risk level badge */}
+                    <Badge
+                      variant={getRiskBadgeVariant(result.riskLevel)}
+                      className="shrink-0"
+                    >
+                      {result.riskLevel} Risk
+                    </Badge>
+                  </div>
+
+                  {/* Large animated health score ring */}
+                  <div className="mt-5 flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-background/80 p-5 text-center">
+                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">
+                      Health Score
+                    </p>
+                    <ScoreRing
+                      score={result.healthScore}
+                      size={140}
+                      strokeWidth={11}
+                      ariaLabel="Predicted health score"
+                    />
+                  </div>
+
+                  {/* Class probability bars */}
+                  <div className="mt-5 space-y-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">
+                      Class Probabilities
+                    </p>
+                    {probabilityEntries.map((item) => (
+                      <div key={item.label} className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="truncate font-semibold text-text">
+                            {item.label}
+                          </span>
+                          <span className="shrink-0 font-bold text-primary-dark">
+                            {item.percent}%
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full overflow-hidden rounded-full border border-border/60 bg-background">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${getClassBarColor(
+                              item.label
+                            )}`}
+                            style={{ width: `${item.percent}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Actionable recommendation */}
+                  <div className="mt-5 rounded-xl border border-border bg-background/80 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">
+                      Recommendation
+                    </p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-text">
+                      {result.recommendation}
+                    </p>
+                  </div>
+                </Card>
+
+                {/* Prototype disclaimer directly under the result */}
+                <Card className="px-4 py-3 text-xs leading-relaxed text-muted shadow-xs">
+                  Prototype trained on simulated data. Not a replacement for a
+                  professional inspection.
+                </Card>
+              </div>
+            ) : (
+              <Card className="p-6 text-center">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                  Prediction Output
+                </p>
+                <p className="mt-2 text-sm text-muted">
+                  Submit telemetry readings on the left to view the predicted fault
+                  status, health score, risk level, and maintenance recommendation.
+                </p>
+              </Card>
+            )}
+          </section>
         </div>
       )}
     </div>
