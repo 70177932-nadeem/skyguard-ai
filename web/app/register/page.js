@@ -1,7 +1,7 @@
 // Registration page for creating a new SkyGuard AI account.
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import DroneScanOverlay, {
@@ -24,9 +24,14 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const handleScanReset = useCallback(() => {
+    setLoading(false);
+  }, []);
+
   const {
     showScan,
     scanStatus,
+    scanKey,
     startScan,
     markScanSuccess,
     markScanError,
@@ -36,7 +41,7 @@ export default function RegisterPage() {
     // Navigate to the protected dashboard and refresh server session state.
     router.push("/dashboard");
     router.refresh();
-  });
+  }, handleScanReset);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -71,8 +76,19 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-1 flex-col items-center justify-center bg-background px-4 py-8 font-sans text-text">
-      <Card className="w-full max-w-md overflow-hidden shadow-[0_20px_50px_rgba(31,26,23,0.08)]">
+    <main className="flex min-h-screen flex-1 flex-col items-center justify-center bg-background px-4 pt-20 pb-8 font-sans text-text sm:py-8">
+      <div className="relative w-full max-w-md">
+        {showScan && (
+          <DroneScanOverlay
+            key={scanKey}
+            open={showScan}
+            status={scanStatus}
+            initials={getPilotInitials({ name, email })}
+            onDone={handleScanDone}
+            onClose={handleScanClose}
+          />
+        )}
+        <Card className="w-full overflow-hidden shadow-[0_20px_50px_rgba(31,26,23,0.08)]">
         {/* Orange gradient header strip with drone icon */}
         <div className="bg-gradient-to-r from-[#FF6B1A] via-[#FF8C42] to-[#E0560A] px-6 py-5 text-center text-white">
           <Link
@@ -183,17 +199,8 @@ export default function RegisterPage() {
             </Link>
           </p>
         </div>
-      </Card>
-
-      {showScan && (
-        <DroneScanOverlay
-          open={showScan}
-          status={scanStatus}
-          initials={getPilotInitials({ name, email })}
-          onDone={handleScanDone}
-          onClose={handleScanClose}
-        />
-      )}
+        </Card>
+      </div>
     </main>
   );
 }
