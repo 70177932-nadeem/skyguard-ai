@@ -6,7 +6,7 @@
 |---|---|
 | **Live app** | https://skyguard-ai-rho.vercel.app |
 | **AI service (FastAPI docs)** | https://skyguard-api-kappa.vercel.app/docs |
-| **Repository** | https://github.com/70177932-nadeem/skyguard-ai |
+| **Repository** | https://github.com/70177932-nadeem/skyguard-ai.git|
 | **Author** | Muhammad Nadeem Ilyas — BS Robotics & AI, University of Lahore |
 | **Course** | Introduction to Artificial Intelligence — semester project |
 
