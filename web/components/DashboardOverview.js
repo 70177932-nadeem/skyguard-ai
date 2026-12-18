@@ -29,9 +29,8 @@ const MiniDrone = dynamic(() => import("@/components/MiniDrone"), {
   ),
 });
 
-// Shared hover lift for stat cards using transform-only transitions.
-const STAT_CARD_CLASS =
-  "p-5 transition-[transform,opacity] duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+// Shared padding class for the 4 dashboard stat cards.
+const STAT_CARD_CLASS = "h-full p-5";
 
 // Derives a fallback risk level from a 0-100 health score when only the score is available.
 function inferRiskFromScore(score) {
@@ -327,7 +326,7 @@ export default function DashboardOverview({ userName, userEmail }) {
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:py-10">
       {/* Welcome card with quick navigation buttons */}
       <Reveal>
-        <Card className="p-5 sm:p-8">
+        <Card hover className="p-5 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
             SkyGuard AI Dashboard
           </p>
@@ -391,7 +390,7 @@ export default function DashboardOverview({ userName, userEmail }) {
             </Reveal>
 
             <Reveal delay={80} className="flex min-w-0 lg:col-span-7">
-              <Card className="flex w-full min-w-0 flex-col justify-between p-5 sm:p-6">
+              <Card hover className="flex w-full min-w-0 flex-col justify-between p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
@@ -462,7 +461,7 @@ export default function DashboardOverview({ userName, userEmail }) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {/* 1. Total Drones */}
             <Reveal delay={0} className="h-full">
-              <Card className={`h-full ${STAT_CARD_CLASS}`}>
+              <Card hover className={STAT_CARD_CLASS}>
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                     Total Drones
@@ -493,7 +492,7 @@ export default function DashboardOverview({ userName, userEmail }) {
 
             {/* 2. Total Predictions */}
             <Reveal delay={60} className="h-full">
-              <Card className={`h-full ${STAT_CARD_CLASS}`}>
+              <Card hover className={STAT_CARD_CLASS}>
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                     Total Predictions
@@ -528,7 +527,7 @@ export default function DashboardOverview({ userName, userEmail }) {
 
             {/* 3. Avg Health Score with animated circular SVG gauge */}
             <Reveal delay={120} className="h-full">
-              <Card className={`h-full ${STAT_CARD_CLASS}`}>
+              <Card hover className={STAT_CARD_CLASS}>
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
@@ -550,7 +549,7 @@ export default function DashboardOverview({ userName, userEmail }) {
 
             {/* 4. Last Health Score */}
             <Reveal delay={180} className="h-full">
-              <Card className={`h-full ${STAT_CARD_CLASS}`}>
+              <Card hover className={STAT_CARD_CLASS}>
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                     Last Health Score
@@ -605,7 +604,7 @@ export default function DashboardOverview({ userName, userEmail }) {
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Primary blue SVG line chart of the last 20 health scores */}
           <Reveal className="min-w-0">
-            <Card className="h-full min-w-0 p-5 sm:p-6">
+            <Card hover className="h-full min-w-0 p-5 sm:p-6">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
                 Health Trend
               </p>
@@ -621,7 +620,7 @@ export default function DashboardOverview({ userName, userEmail }) {
 
           {/* CSS horizontal bar chart of prediction count per class (green, amber, red) */}
           <Reveal delay={80} className="min-w-0">
-            <Card className="h-full min-w-0 p-5 sm:p-6">
+            <Card hover className="h-full min-w-0 p-5 sm:p-6">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
                 Fault Breakdown
               </p>

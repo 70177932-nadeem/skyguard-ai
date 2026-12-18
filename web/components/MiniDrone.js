@@ -337,6 +337,7 @@ export default function MiniDrone({ score = null }) {
     let animationFrameId = null;
     let isTabVisible = !document.hidden;
     let isInView = true;
+    let isPageActive = true;
     let elapsed = 0;
     let lastTimestamp = performance.now();
 
@@ -353,7 +354,7 @@ export default function MiniDrone({ score = null }) {
     }
 
     function tick(now) {
-      if (!isTabVisible || !isInView) {
+      if (!isTabVisible || !isInView || !isPageActive) {
         animationFrameId = null;
         return;
       }
@@ -383,7 +384,7 @@ export default function MiniDrone({ score = null }) {
     }
 
     function syncAnimationState() {
-      if (isTabVisible && isInView) {
+      if (isTabVisible && isInView && isPageActive) {
         if (animationFrameId === null) {
           lastTimestamp = performance.now();
           animationFrameId = requestAnimationFrame(tick);
@@ -395,6 +396,16 @@ export default function MiniDrone({ score = null }) {
 
     function handleVisibilityChange() {
       isTabVisible = !document.hidden;
+      syncAnimationState();
+    }
+
+    function handlePageHide() {
+      isPageActive = false;
+      stopAnimation();
+    }
+
+    function handlePageShow() {
+      isPageActive = true;
       syncAnimationState();
     }
 
@@ -428,6 +439,8 @@ export default function MiniDrone({ score = null }) {
     intersectionObserver.observe(container);
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("pageshow", handlePageShow);
     motionQuery.addEventListener("change", handleMotionChange);
 
     syncAnimationState();
@@ -438,6 +451,8 @@ export default function MiniDrone({ score = null }) {
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("pageshow", handlePageShow);
       motionQuery.removeEventListener("change", handleMotionChange);
 
       ledMeshesRef.current = [];

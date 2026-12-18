@@ -5,7 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import HeroDrone from "@/components/HeroDrone";
-import ScrollReveal from "@/components/ScrollReveal";
+import Reveal from "@/components/Reveal";
 import Warmup from "@/components/Warmup";
 import { Badge, Button, Card, DroneLogoIcon } from "@/components/ui";
 
@@ -251,15 +251,17 @@ export default function Home() {
         {/* (a) Stats strip with true model & dataset numbers */}
         <section aria-label="Model highlights" className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-12">
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {STATS_ITEMS.map((stat) => (
-              <Card key={stat.label} className="px-4 py-5 text-center sm:px-6">
-                <p className="text-2xl font-extrabold tracking-tight text-primary sm:text-3xl">
-                  {stat.value}
-                </p>
-                <p className="mt-1 text-xs font-medium text-muted sm:text-sm">
-                  {stat.label}
-                </p>
-              </Card>
+            {STATS_ITEMS.map((stat, index) => (
+              <Reveal key={stat.label} delay={index * 60}>
+                <Card hover className="h-full px-4 py-5 text-center sm:px-6">
+                  <p className="text-2xl font-extrabold tracking-tight text-primary sm:text-3xl">
+                    {stat.value}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-muted sm:text-sm">
+                    {stat.label}
+                  </p>
+                </Card>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -269,7 +271,7 @@ export default function Home() {
           aria-labelledby="how-it-works-heading"
           className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20"
         >
-          <ScrollReveal>
+          <Reveal>
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-widest text-primary">
                 Simple workflow
@@ -281,10 +283,12 @@ export default function Home() {
                 How it works
               </h2>
             </div>
+          </Reveal>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
-              {HOW_IT_WORKS_STEPS.map((item) => (
-                <Card key={item.step} className="p-6 sm:p-7">
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
+            {HOW_IT_WORKS_STEPS.map((item, index) => (
+              <Reveal key={item.step} delay={index * 80} className="h-full">
+                <Card hover className="h-full p-6 sm:p-7">
                   <span className="block text-4xl font-extrabold tracking-tight text-primary/85 sm:text-5xl">
                     {item.step}
                   </span>
@@ -295,9 +299,9 @@ export default function Home() {
                     {item.description}
                   </p>
                 </Card>
-              ))}
-            </div>
-          </ScrollReveal>
+              </Reveal>
+            ))}
+          </div>
         </section>
 
         {/* (c) Beginner or advanced (two cards) */}
@@ -306,7 +310,7 @@ export default function Home() {
           className="border-y border-border bg-[#FFF4E8]/70"
         >
           <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-            <ScrollReveal>
+            <Reveal>
               <div className="max-w-2xl">
                 <p className="text-xs font-bold uppercase tracking-widest text-primary">
                   Built for every pilot
@@ -318,12 +322,14 @@ export default function Home() {
                   Beginner or advanced
                 </h2>
               </div>
+            </Reveal>
 
-              <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
-                {EXPERIENCE_MODES.map((mode) => (
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+              {EXPERIENCE_MODES.map((mode, index) => (
+                <Reveal key={mode.title} delay={index * 80} className="h-full">
                   <Card
-                    key={mode.title}
-                    className="flex flex-col justify-between p-6 sm:p-8"
+                    hover
+                    className="flex h-full flex-col justify-between p-6 sm:p-8"
                   >
                     <div>
                       <Badge variant={mode.badgeVariant}>{mode.badge}</Badge>
@@ -338,9 +344,9 @@ export default function Home() {
                       {mode.highlight}
                     </p>
                   </Card>
-                ))}
-              </div>
-            </ScrollReveal>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -349,7 +355,7 @@ export default function Home() {
           aria-labelledby="detects-heading"
           className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20"
         >
-          <ScrollReveal>
+          <Reveal>
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-widest text-primary">
                 Classification output
@@ -361,10 +367,12 @@ export default function Home() {
                 What it detects
               </h2>
             </div>
+          </Reveal>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
-              {DETECTION_CLASSES.map((item) => (
-                <Card key={item.title} className="p-6 sm:p-7">
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
+            {DETECTION_CLASSES.map((item, index) => (
+              <Reveal key={item.title} delay={index * 80} className="h-full">
+                <Card hover className="h-full p-6 sm:p-7">
                   <div className="flex items-center justify-between gap-3">
                     <span
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${item.iconBg}`}
@@ -381,9 +389,9 @@ export default function Home() {
                     {item.description}
                   </p>
                 </Card>
-              ))}
-            </div>
-          </ScrollReveal>
+              </Reveal>
+            ))}
+          </div>
         </section>
 
         {/* (e) Slow CSS-only scrolling strip of technology names */}
@@ -391,7 +399,8 @@ export default function Home() {
           aria-label="Powered by technologies"
           className="border-t border-border bg-surface/65 py-8"
         >
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <Reveal>
+            <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             <p className="text-center text-xs font-bold uppercase tracking-widest text-muted">
               Built with
             </p>
@@ -426,6 +435,7 @@ export default function Home() {
               </div>
             </div>
           </div>
+          </Reveal>
         </section>
       </main>
 

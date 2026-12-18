@@ -74,11 +74,15 @@ export function Button({
   );
 }
 
-// Rounded-2xl white surface card with a soft warm border and shadow.
-export function Card({ className = "", children, ...props }) {
+// Rounded-2xl white surface card with a soft warm border, shadow, and optional hover lift.
+export function Card({ className = "", hover = false, children, ...props }) {
+  const hoverClasses = hover
+    ? "transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(31,26,23,0.1)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+    : "";
+
   return (
     <div
-      className={`rounded-2xl border border-border bg-surface shadow-[0_12px_32px_rgba(31,26,23,0.06)] ${className}`.trim()}
+      className={`rounded-2xl border border-border bg-surface shadow-[0_12px_32px_rgba(31,26,23,0.06)] ${hoverClasses} ${className}`.trim()}
       {...props}
     >
       {children}

@@ -228,6 +228,7 @@ export default function DroneScene() {
     let animationFrameId = null;
     let isTabVisible = !document.hidden;
     let isInView = true;
+    let isPageActive = true;
     let prefersReducedMotion = motionQuery.matches;
     let elapsed = 0;
     let lastTimestamp = performance.now();
@@ -247,7 +248,7 @@ export default function DroneScene() {
     }
 
     function tick(now) {
-      if (!isTabVisible || !isInView || prefersReducedMotion) {
+      if (!isTabVisible || !isInView || !isPageActive || prefersReducedMotion) {
         animationFrameId = null;
         return;
       }
@@ -298,7 +299,7 @@ export default function DroneScene() {
         return;
       }
 
-      if (isTabVisible && isInView) {
+      if (isTabVisible && isInView && isPageActive) {
         if (animationFrameId === null) {
           lastTimestamp = performance.now();
           animationFrameId = requestAnimationFrame(tick);
@@ -319,6 +320,16 @@ export default function DroneScene() {
 
     function handleVisibilityChange() {
       isTabVisible = !document.hidden;
+      syncAnimationState();
+    }
+
+    function handlePageHide() {
+      isPageActive = false;
+      stopAnimation();
+    }
+
+    function handlePageShow() {
+      isPageActive = true;
       syncAnimationState();
     }
 
@@ -357,6 +368,8 @@ export default function DroneScene() {
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("pageshow", handlePageShow);
     motionQuery.addEventListener("change", handleMotionChange);
 
     // Start animation or draw a still frame immediately
@@ -369,6 +382,8 @@ export default function DroneScene() {
       intersectionObserver.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("pageshow", handlePageShow);
       motionQuery.removeEventListener("change", handleMotionChange);
 
       const geometries = new Set();
