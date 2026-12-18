@@ -4,6 +4,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import DroneScanOverlay, {
+  getPilotInitials,
+  useDroneScanAuth,
+} from "@/components/DroneScanOverlay";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,10 +16,27 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const {
+    showScan,
+    scanStatus,
+    startScan,
+    markScanSuccess,
+    markScanError,
+    handleScanDone,
+    handleScanClose,
+  } = useDroneScanAuth(() => {
+    // Navigate to the protected dashboard and refresh server session state.
+    router.push("/dashboard");
+    router.refresh();
+  });
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
     setLoading(true);
+
+    // Show the scan overlay and start the login request at the same time.
+    startScan();
 
     try {
       const response = await fetch("/api/auth/login", {
@@ -28,15 +49,15 @@ export default function LoginPage() {
 
       if (!response.ok) {
         setError(data.error || "Invalid email or password");
+        markScanError();
+        setLoading(false);
         return;
       }
 
-      // Navigate to the protected dashboard and refresh server session state.
-      router.push("/dashboard");
-      router.refresh();
+      markScanSuccess();
     } catch {
       setError("Network error. Please check your connection and try again.");
-    } finally {
+      markScanError();
       setLoading(false);
     }
   }
@@ -116,6 +137,16 @@ export default function LoginPage() {
           </Link>
         </p>
       </div>
+
+      {showScan && (
+        <DroneScanOverlay
+          open={showScan}
+          status={scanStatus}
+          initials={getPilotInitials({ email })}
+          onDone={handleScanDone}
+          onClose={handleScanClose}
+        />
+      )}
     </main>
   );
 }
